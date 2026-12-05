@@ -53,7 +53,7 @@ function reelCaption(picked) {
     '',
     ...picked.map(t => `${flagEmoji(t.cc)} ${COUNTRY[t.cc].ko} | ${t.title}`),
     '',
-    '더 많은 나라 이야기는 카드뉴스와 프로필 링크에서 만나요 👀',
+    '더 많은 나라 이야기는 allearth에서 만나요 👀',
     '',
     hashtags(picked)
   ].join('\n');
