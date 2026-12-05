@@ -74,21 +74,38 @@ const page = (body, css = '') => `<!doctype html><html lang="ko"><head><meta cha
 const egung = ({ cls, src, enter, move }) => `<div class="eg ${cls}"><div class="a" style="position:absolute;inset:0;animation:${enter}"><div class="shadow"></div><div class="move" style="animation:${move}"><img src="${src}" alt=""></div></div></div>`;
 
 /* 장면 목록 [이름, 길이(초), html] */
-export function reelScenes({ date, topics, seconds = 3 }) {
+export function reelScenes({ date, topics, all = topics, seconds = 3 }) {
   const dp = dateParts(date);
   const TOP = `<div class="top"><img src="${LOGO_H}" alt=""><span class="date">${dp.dot} ${dp.dow}</span></div>`;
   const hero = topics[0], co = COUNTRY[hero.cc];
   /* 표지 표정·말: 카드 표지와 같은 3단계 */
   const light = isLight(hero), anyHeavy = topics.some(t => !isLight(t));
   const say = !light ? '오늘은 조금<br>무거운 소식이야' : anyHeavy ? '오늘은 조금<br>무거운 소식도 있어' : '지구 근황 배달 왔어!';
-  const scenes = [['cover', 3.6, page(`${TOP}
+  /* 표지에도 다른 나라 소식: 카드 표지처럼 가벼운 화제 먼저 4개, 나머지는 '+N개국 더 보기' */
+  const rest = all.filter(t => t !== hero && t.cc !== hero.cc);
+  const ordered = [...rest.filter(isLight), ...rest.filter(t => !isLight(t))];
+  const shown = ordered.slice(0, 4), more = rest.length - shown.length;
+  const rows = shown.map((t, i) => `<li class="a" style="animation:up .45s ${(1.0 + i * .12).toFixed(2)}s both"><img src="${flagSrc(t.cc)}" alt=""><div><span>${esc(COUNTRY[t.cc].ko)}${t.category_label ? ` · ${esc(t.category_label)}` : ''}</span><b>${esc(t.title)}</b></div></li>`).join('');
+  const scenes = [['cover', 4.5, page(`${TOP}
 <div class="pill a" style="position:absolute;left:80px;top:300px;animation:up .5s .1s both"><i></i>allearth 지구 근황</div>
 <h1 style="position:absolute;left:80px;top:400px;font-size:120px;font-weight:900;line-height:1.15;letter-spacing:-.045em">
  <span class="a" style="display:block;animation:up .55s .25s both">오늘 <mark style="animation:hl .4s .8s both">${esc(co.ko)}</mark>${iga(co.ko)}</span>
  <span class="a" style="display:block;animation:up .55s .4s both">들썩인 이유</span></h1>
 ${egung({ cls: 'c-eg', src: !light ? EG.serious : anyHeavy ? EG.calm : EG.smile, enter: 'hopin .9s .3s both', move: light ? 'idle 2.4s 1.2s infinite ease-in-out' : 'none' })}
-<div class="bubble a" style="right:70px;top:620px;animation:pop .45s 1.2s both,bob 1.8s 1.7s infinite ease-in-out;transform-origin:30% 100%">${BUB()}<span>${say}</span></div>`,
-  '.c-eg{left:100px;top:680px;width:880px;height:1198px}')]];
+<p class="c-sub a" style="animation:up .5s .6s both"><em>${esc(hero.title)}</em><i>때문이래요!</i></p>
+${rows ? `<div class="c-more"><p class="lb a" style="animation:up .4s .9s both">이런 이야기도 있어요</p><ul>${rows}</ul>${more > 0 ? `<p class="plus a" style="animation:up .4s ${(1.1 + shown.length * .12).toFixed(2)}s both">+${more}개국 더 보기</p>` : ''}</div>` : ''}
+<div class="bubble a" style="right:50px;top:760px;animation:pop .45s 1.2s both,bob 1.8s 1.7s infinite ease-in-out;transform-origin:30% 100%">${BUB()}<span>${say}</span></div>`,
+  /* 왼쪽: 다른 나라 소식 목록 · 오른쪽: 에궁이 (릴스 아래 캡션에 가리지 않게 1650px 위에서 끝나요) */
+  '.c-eg{left:560px;top:900px;width:560px;height:762px}' +
+  '.c-sub{position:absolute;left:80px;right:80px;top:700px;display:flex;font-size:40px;font-weight:700;letter-spacing:-.03em}' +
+  '.c-sub em{font-style:normal;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c-sub i{font-style:normal;flex:none;margin-left:.28em}' +
+  '.c-more{position:absolute;left:80px;width:540px;top:810px}.c-more .lb{font-size:28px;color:var(--mute);font-weight:600;margin-bottom:16px}' +
+  '.c-more ul{list-style:none;display:flex;flex-direction:column;gap:14px}' +
+  '.c-more li{display:flex;align-items:center;gap:18px;background:#fff;border-radius:22px;padding:18px 22px;box-shadow:0 0 0 2px var(--line)}' +
+  '.c-more li img{flex:none;width:64px;height:46px;border-radius:8px;object-fit:cover;box-shadow:0 0 0 2px var(--line)}' +
+  '.c-more li div{min-width:0;display:flex;flex-direction:column;gap:4px}.c-more li span{font-size:22px;color:var(--mute)}' +
+  '.c-more li b{font-size:30px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.c-more .plus{margin-top:18px;font-size:28px;font-weight:700}')]];
 
   topics.forEach((t, i) => {
     const c = COUNTRY[t.cc], heavy = !isLight(t);
@@ -141,7 +158,7 @@ export async function makeReel({ date, topics, dir, font, log = console.log, cou
   if (!hasFfmpeg()) throw new Error('ffmpeg 가 없어서 릴스 영상을 만들지 못했어요');
   const picked = topics.slice(0, count);
   if (!picked.length) throw new Error('영상에 넣을 화제가 없어요');
-  const scenes = reelScenes({ date, topics: picked, seconds });
+  const scenes = reelScenes({ date, topics: picked, all: topics, seconds });
   const browser = await chromium.launch();
   const files = [];
   try {
