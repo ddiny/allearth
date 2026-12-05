@@ -131,7 +131,7 @@ ${egung({ cls: 't-eg', src: heavy ? EG.serious : EG.smile, enter: 'up .5s .5s bo
   });
 
   /* 마지막 장: 카드뉴스 마지막 장처럼 에궁이 뒤에 오늘 나라 국기를 흐리게 (나라마다 한 번씩만) */
-  const SLOT = [1, 6, 3, 8, 10, 4, 7, 5, 2, 9];   // 넓게 퍼지는 순서
+  const SLOT = [1, 6, 3, 8, 4, 10, 7, 5, 2, 9];   // 넓게 퍼지는 순서
   const bgFlags = [...new Set(topics.map(t => t.cc))].slice(0, SLOT.length).map((cc, i) => `<img class="s${SLOT[i]}" src="${flagSrc(cc)}" alt="">`).join('');
   scenes.push(['outro', 5.0, page(`${TOP}
 <h2 class="a" style="position:absolute;left:0;right:0;top:330px;text-align:center;font-size:64px;font-weight:900;line-height:1.3;letter-spacing:-.04em;animation:up .5s .1s both">더 많은 나라 이야기는<br><mark style="animation:hl .4s .7s both">allearth</mark>에서 만나요</h2>
