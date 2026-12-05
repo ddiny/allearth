@@ -10,14 +10,14 @@ const KEY = process.env.ATH_SUPABASE_KEY || 'sb_publishable_J8EkuZW7bpB1MGXbHkz8
 const CATEGORY = { food: '푸드', tech: '테크', life: '라이프', culture: '컬처', fashion: '패션', wellness: '웰니스', travel: '여행' };
 const CITY = {
   seoul: '서울', tokyo: '도쿄', shanghai: '상하이', newyork: '뉴욕', paris: '파리', london: '런던', rome: '로마', saopaulo: '상파울루',
-  sydney: '시드니', bangkok: '방콕', berlin: '베를린', madrid: '마드리드', istanbul: '이스탄불', toronto: '토론토', mexicocity: '멕시코시티',
+  sydney: '시드니', bangkok: '방콕', bogota: '보고타', manila: '마닐라', lagos: '라고스', riyadh: '리야드', johannesburg: '요하네스버그', capetown: '케이프타운', cairo: '카이로', berlin: '베를린', madrid: '마드리드', istanbul: '이스탄불', toronto: '토론토', mexicocity: '멕시코시티',
   mumbai: '뭄바이', jakarta: '자카르타', hochiminh: '호치민', singapore: '싱가포르', taipei: '타이베이'
 };
 const BADGE = { hot: 'HOT', rising: 'RISING', new: 'TODAY', talked: 'ONGOING' };
 const RANK = { hot: 0, rising: 1, new: 2, talked: 3 };
 const kstDate = iso => new Date(new Date(iso).getTime() + 9 * 3600e3).toISOString().slice(0, 10);
 
-export async function loadAth({ max = 9, exclude = new Set(), log = console.log } = {}) {
+export async function loadAth({ max = 9, exclude = new Set(), allow = null, log = console.log } = {}) {
   let r;
   try {
     r = await fetch(`${URL_}/rest/v1/trends?select=*,trend_news(*)&order=published_at.desc`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
@@ -45,7 +45,8 @@ export async function loadAth({ max = 9, exclude = new Set(), log = console.log 
   /* 나라가 달라도 대표 기사(주소)가 같으면 같은 이야기로 봐요 (예: 같은 축구 경기를 두 나라가 검색) */
   const topUrl = x => norm(((x.trend_news || []).slice().sort((a, b) => String(b.published_on).localeCompare(String(a.published_on)))[0] || {}).url);
   /* 뺀 나라는 고르기 전에 제외 → 빈자리는 다음 순위 나라가 채워요 */
-  for (const x of [...best.values()].filter(x => !exclude.has(String(x.cc).toUpperCase())).sort((a, b) => (b.heat || 0) - (a.heat || 0))) {
+  /* allow: 카드로 만들 수 있는 나라만 (국기·이름이 준비된 나라). 고르기 전에 걸러야 8개를 채워요 */
+  for (const x of [...best.values()].filter(x => !exclude.has(String(x.cc).toUpperCase()) && (!allow || allow.has(String(x.cc).toUpperCase()))).sort((a, b) => (b.heat || 0) - (a.heat || 0))) {
     const k1 = norm(x.keyword_id), k2 = norm(x.title), k3 = topUrl(x) && 'url:' + topUrl(x);
     if ((k1 && seen.has(k1)) || seen.has(k2) || (k3 && seen.has(k3))) continue;
     if (k1) seen.add(k1); seen.add(k2); if (k3) seen.add(k3);

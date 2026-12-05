@@ -27,7 +27,14 @@ export const COUNTRY = {
   ID: { ko: '인도네시아', en: 'INDONESIA', flag: 'id', c: ['#6D4C41', '#F2E3DC'] },
   VN: { ko: '베트남', en: 'VIETNAM', flag: 'vn', c: ['#00897B', '#D6F5F1'] },
   SG: { ko: '싱가포르', en: 'SINGAPORE', flag: 'sg', c: ['#5E6B7A', '#E4E9EE'] },
-  TW: { ko: '대만', en: 'TAIWAN', flag: 'tw', c: ['#5E35B1', '#E7DCF8'] }
+  TW: { ko: '대만', en: 'TAIWAN', flag: 'tw', c: ['#5E35B1', '#E7DCF8'] },
+  /* 2026-12 ath 앱에 새로 생긴 나라 */
+  CO: { ko: '콜롬비아', en: 'COLOMBIA', flag: 'co', c: ['#F2C200', '#1B2F6B'] },
+  PH: { ko: '필리핀', en: 'PHILIPPINES', flag: 'ph', c: ['#1E4FA3', '#DCE7FA'] },
+  NG: { ko: '나이지리아', en: 'NIGERIA', flag: 'ng', c: ['#14824A', '#DCF3E5'] },
+  SA: { ko: '사우디', en: 'SAUDI ARABIA', flag: 'sa', c: ['#0F6B3A', '#D8F0E2'] },
+  ZA: { ko: '남아공', en: 'SOUTH AFRICA', flag: 'za', c: ['#E0A100', '#173D2C'] },
+  EG: { ko: '이집트', en: 'EGYPT', flag: 'eg', c: ['#C8102E', '#FFE0E5'] }
 };
 
 /* 국기: collector/cards/flags/*.svg (flag-icons, MIT) 를 data URI로 넣어요 */

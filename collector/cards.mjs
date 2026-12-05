@@ -71,13 +71,13 @@ function loadFont() {
 
 /* ---------- 1. 앱 화제 읽기 ---------- */
 async function pick() {
-  let { rows, date, dateLabel } = SOURCE === 'ath' ? await loadAth({ max: Math.min(COUNT, 9), exclude: EXCLUDE, log }) : loadAllEarth();
+  let { rows, date, dateLabel } = SOURCE === 'ath' ? await loadAth({ max: Math.min(COUNT, 9), exclude: EXCLUDE, allow: new Set(Object.keys(COUNTRY)), log }) : loadAllEarth();
   /* 같은 날짜를 전에 만들 때 뺀 나라가 있으면 이번에도 빼요 (확인을 마친 카드가 다시 바뀌지 않게) */
   const saved = savedExclude(date).filter(cc => !EXCLUDE.has(cc));
   if (saved.length) {
     log(`  · ${date} 에 전에 뺀 나라를 이번에도 빼요: ${saved.join(', ')}`);
     saved.forEach(cc => EXCLUDE.add(cc));
-    if (SOURCE === 'ath') ({ rows, date, dateLabel } = await loadAth({ max: Math.min(COUNT, 9), exclude: EXCLUDE, log: () => {} }));
+    if (SOURCE === 'ath') ({ rows, date, dateLabel } = await loadAth({ max: Math.min(COUNT, 9), exclude: EXCLUDE, allow: new Set(Object.keys(COUNTRY)), log: () => {} }));
   }
   if (SOURCE !== 'ath') log(`AllEarth 앱 화제를 읽어요 (topics.js · ${dateLabel} · ${rows.length}개)`);
   const topics = rows
