@@ -55,6 +55,10 @@ function reelCaption(picked) {
     '',
     '더 많은 나라 이야기는 allearth에서 만나요 👀',
     '',
+    /* 기사 출처 (카드뉴스 캡션과 같은 이름, 겹치면 한 번만) */
+    ...(() => { const src = [...new Set(picked.map(t => t.source_name).filter(Boolean))]; return src.length ? [`출처: ${src.join(', ')}`] : []; })(),
+    ...(SOURCE === 'ath' ? ['구글 트렌드 기반 · AI 요약이에요. 정확한 내용은 원문 기사로 확인해 주세요.'] : []),
+    '',
     hashtags(picked)
   ].join('\n');
 }
