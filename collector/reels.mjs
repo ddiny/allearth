@@ -130,8 +130,9 @@ ${egung({ cls: 't-eg', src: heavy ? EG.serious : EG.smile, enter: 'up .5s .5s bo
 <div class="dots">${topics.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>`)]);
   });
 
-  /* 마지막 장: 카드뉴스 마지막 장처럼 에궁이 뒤에 오늘 나라 국기를 흐리게 (나라가 적으면 반복해서 10자리) */
-  const bgFlags = Array.from({ length: 10 }, (_, i) => `<img src="${flagSrc(topics[i % topics.length].cc)}" alt="">`).join('');
+  /* 마지막 장: 카드뉴스 마지막 장처럼 에궁이 뒤에 오늘 나라 국기를 흐리게 (나라마다 한 번씩만) */
+  const SLOT = [1, 6, 3, 8, 10, 4, 7, 5, 2, 9];   // 넓게 퍼지는 순서
+  const bgFlags = [...new Set(topics.map(t => t.cc))].slice(0, SLOT.length).map((cc, i) => `<img class="s${SLOT[i]}" src="${flagSrc(cc)}" alt="">`).join('');
   scenes.push(['outro', 5.0, page(`${TOP}
 <h2 class="a" style="position:absolute;left:0;right:0;top:330px;text-align:center;font-size:64px;font-weight:900;line-height:1.3;letter-spacing:-.04em;animation:up .5s .1s both">더 많은 나라 이야기는<br><mark style="animation:hl .4s .7s both">allearth</mark>에서 만나요</h2>
 <p class="a" style="position:absolute;left:0;right:0;top:530px;text-align:center;font-size:34px;color:var(--mute);animation:up .5s .3s both">프로필 링크에서 지구 한 바퀴 돌아보세요</p>
@@ -141,11 +142,11 @@ ${egung({ cls: 'o-eg', src: EG.outro, enter: 'hopin .9s .2s both', move: 'wave 1
   '.o-eg{left:250px;top:740px;width:560px;height:874px}' +
   '.fbg{position:absolute;left:0;right:0;top:700px;height:980px}' +
   '.fbg img{position:absolute;width:150px;height:112px;object-fit:cover;border-radius:16px;filter:blur(8px);opacity:.55}' +
-  '.fbg img:nth-child(1){left:60px;top:40px;transform:rotate(-12deg)}.fbg img:nth-child(2){left:190px;top:250px;transform:rotate(8deg) scale(.8)}' +
-  '.fbg img:nth-child(3){left:50px;top:470px;transform:rotate(6deg) scale(1.1)}.fbg img:nth-child(4){left:200px;top:700px;transform:rotate(-8deg) scale(.85)}' +
-  '.fbg img:nth-child(5){left:360px;top:0;transform:rotate(10deg) scale(.7)}.fbg img:nth-child(6){right:60px;top:330px;transform:rotate(-10deg) scale(1.05)}' +
-  '.fbg img:nth-child(7){right:190px;top:560px;transform:rotate(12deg) scale(.8)}.fbg img:nth-child(8){right:50px;top:780px;transform:rotate(-5deg) scale(.95)}' +
-  '.fbg img:nth-child(9){left:620px;top:860px;transform:rotate(7deg) scale(.7)}.fbg img:nth-child(10){right:230px;top:120px;transform:rotate(-6deg) scale(.75)}')]);
+  '.fbg img.s1{left:60px;top:40px;transform:rotate(-12deg)}.fbg img.s2{left:190px;top:250px;transform:rotate(8deg) scale(.8)}' +
+  '.fbg img.s3{left:50px;top:470px;transform:rotate(6deg) scale(1.1)}.fbg img.s4{left:200px;top:700px;transform:rotate(-8deg) scale(.85)}' +
+  '.fbg img.s5{left:360px;top:0;transform:rotate(10deg) scale(.7)}.fbg img.s6{right:60px;top:330px;transform:rotate(-10deg) scale(1.05)}' +
+  '.fbg img.s7{right:190px;top:560px;transform:rotate(12deg) scale(.8)}.fbg img.s8{right:50px;top:780px;transform:rotate(-5deg) scale(.95)}' +
+  '.fbg img.s9{left:620px;top:860px;transform:rotate(7deg) scale(.7)}.fbg img.s10{right:230px;top:120px;transform:rotate(-6deg) scale(.75)}')]);
   return scenes;
 }
 
