@@ -81,7 +81,7 @@ export function reelScenes({ date, topics, all = topics, seconds = 3 }) {
   /* 표지 표정·말: 카드 표지와 같은 3단계 */
   const light = isLight(hero), anyHeavy = topics.some(t => !isLight(t));
   const say = !light ? '오늘은 조금<br>무거운 소식이야' : anyHeavy ? '오늘은 조금<br>무거운 소식도 있어' : '지구 근황 배달 왔어!';
-  /* 표지에도 다른 나라 소식: 카드 표지처럼 가벼운 화제 먼저 4개, 나머지는 '+N개국 더 보기' */
+  /* 표지에도 다른 나라 소식: 카드 표지처럼 가벼운 화제 먼저 4개 (영상 화제가 5개를 넘을 때만 '+N개국 더 보기') */
   const rest = all.filter(t => t !== hero && t.cc !== hero.cc);
   const ordered = [...rest.filter(isLight), ...rest.filter(t => !isLight(t))];
   const shown = ordered.slice(0, 4), more = rest.length - shown.length;
@@ -158,7 +158,8 @@ export async function makeReel({ date, topics, dir, font, log = console.log, cou
   if (!hasFfmpeg()) throw new Error('ffmpeg 가 없어서 릴스 영상을 만들지 못했어요');
   const picked = topics.slice(0, count);
   if (!picked.length) throw new Error('영상에 넣을 화제가 없어요');
-  const scenes = reelScenes({ date, topics: picked, all: topics, seconds });
+  /* 표지 목록도 영상에 나오는 화제만 (표지에서 보여준 소식이 영상에 그대로 이어지게) */
+  const scenes = reelScenes({ date, topics: picked, all: picked, seconds });
   const browser = await chromium.launch();
   const files = [];
   try {
