@@ -45,6 +45,19 @@ function hashtags(topics) {
   }
   return out.join(' ');
 }
+/* 릴스 캡션: 영상에 나온 화제만, 제목은 앱 글 그대로. 국기 이모지는 나라 코드로 만들어요 (UK → gb) */
+const flagEmoji = cc => String((COUNTRY[cc] || {}).flag || cc).toUpperCase().replace(/[A-Z]/g, ch => String.fromCodePoint(0x1F1E6 + ch.charCodeAt(0) - 65));
+function reelCaption(picked) {
+  return [
+    `오늘 지구에서 가장 뜨거운 이야기 ${picked.length}개 🌍`,
+    '',
+    ...picked.map(t => `${flagEmoji(t.cc)} ${COUNTRY[t.cc].ko} | ${t.title}`),
+    '',
+    '더 많은 나라 이야기는 카드뉴스와 프로필 링크에서 만나요 👀',
+    '',
+    hashtags(picked)
+  ].join('\n');
+}
 const HANDLE = (process.env.CARDS_HANDLE || '').trim();
 const EXCLUDE = new Set((process.env.CARDS_EXCLUDE || '').toUpperCase().split(',').map(s => s.trim()).filter(Boolean));
 const PREV = process.env.CARDS_PREV || 'out/prev';
@@ -222,7 +235,11 @@ export async function main() {
   let reel = null;
   if (REELS) {
     log('\n릴스 영상을 만들어요…');
-    try { reel = await makeReel({ date, topics, dir, font, log }); }
+    try {
+      reel = await makeReel({ date, topics, dir, font, log });
+      reel.caption = reelCaption(topics.slice(0, reel.topics));
+      await writeFile(`${dir}/reel-caption.txt`, reel.caption + '\n');
+    }
     catch (e) { warn.push(`릴스 영상을 만들지 못했어요: ${e && e.message || e}`); log(`  ⚠ 릴스: ${e && e.message || e}`); }
   }
 
@@ -233,7 +250,7 @@ export async function main() {
 
   const summary = `## 카드뉴스 (${date} · ${SOURCE === 'ath' ? 'ath 앱 실시간 화제' : 'AllEarth 앱 화제'})\n${countries}개국 ${topics.length}개 화제, 카드 ${total}장\n\n` +
     topics.map((t, i) => `${i + 2}. **${COUNTRY[t.cc].ko}** ${t.title}`).join('\n') +
-    (reel ? `\n\n릴스 영상: reel.mp4 (${reel.topics}개 화제 · ${reel.seconds.toFixed(0)}초, 소리 없음 — 올릴 때 인스타 앱에서 음악을 골라 주세요)` : '') +
+    (reel ? `\n\n릴스 영상: reel.mp4 (${reel.topics}개 화제 · ${reel.seconds.toFixed(0)}초, 소리 없음 — 올릴 때 인스타 앱에서 음악을 골라 주세요)` + (reel.caption ? `\n\n릴스 캡션 (복사해서 쓰세요, reel-caption.txt):\n\`\`\`\n${reel.caption}\n\`\`\`` : '') : '') +
     (warn.length ? `\n\n확인 필요:\n${warn.map(w => '- ' + w).join('\n')}` : '') + '\n';
   log('\n' + cap);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
