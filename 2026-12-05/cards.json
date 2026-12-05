@@ -1,0 +1,66 @@
+{
+ "date": "2026-12-05",
+ "countries": 8,
+ "slides": [
+  "01-cover.jpg",
+  "02-co.jpg",
+  "03-ng.jpg",
+  "04-sa.jpg",
+  "05-mx.jpg",
+  "06-tr.jpg",
+  "07-kr.jpg",
+  "08-it.jpg",
+  "09-jp.jpg",
+  "10-outro.jpg"
+ ],
+ "topics": [
+  {
+   "cc": "CO",
+   "title": "엔비가도-레알 카르타헤나 경기",
+   "source": "https://www.winsports.co/futbol-colombiano/noticias/en-vivo-envigado-vs-real-cartagena-minuto-a-minuto-y-goles-final-ida-483466",
+   "photo": "사진: KelvinStuttard / Pixabay"
+  },
+  {
+   "cc": "NG",
+   "title": "PSG 리그 10연승",
+   "source": "https://madeinfoot.ouest-france.fr/infos/article-ligue-1-les-notes-de-tfc-psg-paris-l-emporte-sans-forcer-et-enchaine-un-10e-succes-de-suite-en-championnat-avant-aston-villa-547978.html",
+   "photo": "사진: congerdesign / Pixabay"
+  },
+  {
+   "cc": "SA",
+   "title": "호날두, 988호골 달성",
+   "source": "https://www.arabnews.com/sport/ronaldo-strike-moves-al-nassr-to-second-in-saudi-pro-league-3015268",
+   "photo": "사진: planet_fox / Pixabay"
+  },
+  {
+   "cc": "MX",
+   "title": "루이스 미겔 신곡 발표",
+   "source": "https://elpais.com/mexico/gente/2026-12-04/luis-miguel-estrena-mi-gran-amor-su-primer-sencillo-en-casi-10-anos.html",
+   "photo": "사진: freestocks-photos / Pixabay"
+  },
+  {
+   "cc": "TR",
+   "title": "앙카라 새 경기장 공개",
+   "source": "https://www.aa.com.tr/tr/spor/yeni-ankara-stadi-basin-mensuplarina-tanitildi/4145420",
+   "photo": "사진: Pexels / Pixabay"
+  },
+  {
+   "cc": "KR",
+   "title": "삼성, 25점 역전승",
+   "source": "https://www.mt.co.kr/sports/2026/12/05/202612050037778908O",
+   "photo": "사진: tookapic / Pixabay"
+  },
+  {
+   "cc": "IT",
+   "title": "로마, 페널티 실축으로 패배",
+   "source": "https://www.telegraaf.nl/sport/voetbal/invaller-donyell-malen-mist-strafschop-bij-nederlaag-as-roma-bayern-munchen-pakt-koppositie/165586944.html",
+   "photo": "사진: alessandra1barbieri / Pixabay"
+  },
+  {
+   "cc": "JP",
+   "title": "일본인 프리미어 최고 골상",
+   "source": "https://www.footballchannel.jp/2026/12/04/post1060721/",
+   "photo": "사진: derJani / Pixabay"
+  }
+ ]
+}
