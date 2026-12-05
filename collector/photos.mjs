@@ -111,6 +111,8 @@ const SCENES = [
   { re: /\b(semiconductors?|chips?|chipmaker|hbm|dram|tsmc|samsung|hynix|ai|artificial intelligence)\b/i, ko: /반도체|HBM|D램|파운드리|인공지능|(^|[^A-Za-z])AI(?![A-Za-z])/, q: 'semiconductor chip', first: true },
   { re: /\b(election|vote|president|prime minister|minister|parliament|congress|senate|government|party)\b/i, ko: /선거|투표|대통령|총리|장관|의회|국회|정부|정당/, q: 'parliament building', first: true },
   { re: /\b(bitcoin|crypto|ethereum)\b/i, ko: /비트코인|가상화폐|암호화폐/, q: 'cryptocurrency', first: false },
+  // 눈: 일반 날씨 사진보다 눈 내린 거리 (동물 사진이 나오지 않게)
+  { re: /\b(snow|snowstorm|blizzard|winter storm)\b/i, ko: /대설|폭설|눈보라|강설|겨울 ?폭풍/, q: ['snowy street', 'snowfall city', 'snow storm road'], first: true, not: /wolf|fox|deer|animal|dog|cat|bird/ },
   { re: /\b(storm|typhoon|hurricane|rain|snow|heat ?wave|weather)\b/i, ko: /태풍|폭우|폭설|폭염|한파|날씨|기상|계절풍|기온/, q: ['weather sky', 'rain umbrella', 'cloudy sky', 'rainy window'], first: true, not: /lightning|tornado|thunder/ }
 ];
 const sceneOf = (en, ko) => SCENES.find(x => x.re.test(String(en || '')) || (x.ko && x.ko.test(String(ko || ''))));
