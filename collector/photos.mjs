@@ -94,8 +94,8 @@ const SCENES = [
   { re: /\b(golf|pga|lpga)\b/i, ko: /골프|PGA|LPGA/, q: 'golf course', first: true },
   { re: /\b(boxing|ufc|mma)\b/i, ko: /복싱|UFC|격투/, q: ['boxing gloves', 'boxing ring'], first: true },
   // 'final' 하나만으로는 축구로 보지 않아요 (예: 방송인의 'Final' 방송)
-  { re: /\b(vs|v|league|cup|match|friendly|friendlies|finals|quarter-?finals?|semi-?finals?|beats?|defeats?|derby|derbi|clasico|qualifier|world cup|euro|soccer|football|fc|squad|coach|striker|goal|premier|la liga|serie a|bundesliga|ligue 1|brasileir[aã]o|mls|j-?league|k-?league|champions)\b/i,
-    ko: /축구|리그|라리가|세리에|분데스리가|프리미어|챔피언스|더비|월드컵|A매치|친선경기|국가대표|감독|득점|골키퍼|브라질리앙|시리즈 ?A|MLS|K리그|J리그/, q: ['soccer stadium', 'soccer ball grass', 'soccer goal net', 'football pitch', 'soccer cleats'], first: true, not: /bayern|m[uü]nchen|barcelona|barca|real madrid|juventus|liverpool|chelsea|arsenal|manchester|dortmund|psg|logo|frog/ },
+  { re: /\b(vs|v|league|cup|match|friendly|friendlies|finals|quarter-?finals?|semi-?finals?|beats?|defeats?|derby|derbi|clasico|qualifier|world cup|euro|soccer|football|fc|squad|coach|striker|goal|premier|la liga|serie a|bundesliga|ligue 1|brasileir[aã]o|mls|j-?league|k-?league|champions|barcelona|real madrid|man utd|manchester|liverpool|chelsea|arsenal|tottenham|juventus|bayern|psg)\b/i,
+    ko: /축구|리그|라리가|세리에|분데스리가|프리미어|챔피언스|더비|월드컵|A매치|친선경기|국가대표|감독|득점|골키퍼|브라질리앙|시리즈 ?A|MLS|K리그|J리그|바르셀로나|레알 ?마드리드|맨유|맨시티|리버풀|첼시|아스널|토트넘|유벤투스|바이에른|PSG|인터 ?밀란|AC ?밀란/, q: ['soccer stadium', 'soccer ball grass', 'soccer goal net', 'football pitch', 'soccer cleats'], first: true, not: /bayern|m[uü]nchen|barcelona|barca|real madrid|juventus|liverpool|chelsea|arsenal|manchester|dortmund|psg|logo|frog/ },
   // 대담·토크쇼는 일반 방송(TV 화면)보다 먼저: 사람들이 마주 앉아 이야기하는 장면
   { re: /\b(talk show|chat show|interview show|late night)\b/i, ko: /대담|토크쇼|토크 쇼|톡쇼|인터뷰 프로그램|좌담/, q: ['talk show', 'interview studio', 'podcast studio'], first: true },
   // '드라마틱'은 드라마가 아니에요
