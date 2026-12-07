@@ -16,6 +16,8 @@ const WIN = /승리|우승|꺾|연승|역전승|첫 승|결승행|진출|1위|�
 const NEG = /패배|패했|(?<![가-힣])졌|부상|결장|못 나와|실축|강등|탈락|피해|폭우|호우|폭설|대설|하락|급락|논란|비판|취소|사망|무승부|연패/;
 const WOW = /기록적|기록|역전|최초|깜짝|처음|사상|최고|\d{3,}호/;
 const SOFT = /신곡|개봉|인기|공개|방영|복귀|화제/;
+/* 어디로 향하는 소식 → 옆모습으로 걷기 */
+const GO = /여행|방문|이적|입단|이동|출국|귀국|원정|투어|순방|떠나|향해|향한|결승행|출발|마라톤|행진/;
 const HEAVY = /지진|쓰나미|태풍|홍수|산불|화재|폭발|참사|사망|숨져|실종|테러|총격|전쟁|공습|살인|탄핵|시위|파업/;
 
 export function pickEgung(t) {
@@ -33,6 +35,10 @@ export function pickEgung(t) {
   /* 행동 */
   /* 행동: 나쁜 소식 → 시무룩, 이긴 소식 → 점프(놀라운 승리도), 놀람 → 갸웃 */
   const action = face === 'worried' ? 'droop' : WIN.test(ko) ? 'jump' : face === 'oh' ? 'tilt' : 'stand';
+  /* 향하는 소식(나쁜 소식 아님)은 옆모습으로 걸어요. 옆모습은 한 손만 보여서 한 손 소품만 들어요 */
+  if (GO.test(ko) && face !== 'worried') {
+    return { prop: ['soccer', 'basketball', 'baseball', 'mic', 'umbrella'].includes(prop) ? prop : null, face: 'side', action: 'walk' };
+  }
   /* 경제 소식이 나쁘면 내려가는 그래프 */
   if (prop === 'chart' && face === 'worried') prop = 'chart_down';
   return { prop, face, action };

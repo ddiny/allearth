@@ -29,9 +29,24 @@ def figure(prop, face):
     C.alpha_composite(hands(eg, which), (PS, PT))
     feet = PT + eg.height                               # 발 끝 y
     bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width / 2 - bb[0]
+SIDE_HAND = (42, 680)                                    # 옆모습 앞쪽 손 (원본, 왼쪽을 봄)
+SIDE_SIZE = {'soccer': ('w', 230), 'basketball': ('w', 230), 'baseball': ('w', 170), 'mic': ('h', 330), 'umbrella': ('w', 620)}
+def figure_side(prop):
+    eg = Image.open(f'{EG}/side.png').convert('RGBA').transpose(Image.FLIP_LEFT_RIGHT)   # 오른쪽(앞)으로 걸어가게
+    hx, hy = eg.width - SIDE_HAND[0], SIDE_HAND[1]
+    PT, PS = 600, 260
+    C = Image.new('RGBA', (eg.width + 2 * PS, eg.height + PT + 40), (0, 0, 0, 0)); C.alpha_composite(eg, (PS, PT))
+    if prop:
+        pr = Image.open(f'{PROPS}/{prop}.png'); dim, size = SIDE_SIZE[prop]
+        k = size / (pr.width if dim == 'w' else pr.height); pr = pr.resize((int(pr.width * k), int(pr.height * k)), Image.LANCZOS)
+        mode, fx, fy = meta[prop]
+        if prop in ('soccer', 'basketball', 'baseball'): fx, fy = .3, .5   # 공은 몸 앞으로 내밀어요
+        C.alpha_composite(pr, (int(PS + hx - fx * pr.width), int(PT + hy - fy * pr.height)))
+        C.alpha_composite(hands(eg, [(hx, hy)]), (PS, PT))
+    feet = PT + eg.height; bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width / 2 - bb[0]
 def scene(p, W=900, H=1125):
-    fig, feet, cxf = figure(p['prop'], p['face'])
-    c1, c2 = BG[p['prop']]
+    fig, feet, cxf = figure_side(p['prop']) if p['face'] == 'side' else figure(p['prop'], p['face'])
+    c1, c2 = BG.get(p['prop'], ((200, 225, 245), (244, 249, 255)))
     bg = Image.new('RGB', (W, H)); d = ImageDraw.Draw(bg)
     for y in range(H):
         t = y / H; d.line([(0, y), (W, y)], fill=tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3)))
@@ -40,6 +55,8 @@ def scene(p, W=900, H=1125):
     act = p['action']; ground = H * .93
     lift = H * .07 if act == 'jump' else 0
     if act == 'tilt': fig = fig.rotate(8, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
+    if act == 'walk':        # 앞으로 살짝 기울여 걷는 느낌
+        fig = fig.rotate(-5, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
     if act == 'droop':
         fig = fig.resize((fig.width, int(fig.height * .96)), Image.LANCZOS); feet *= .96
         fig = fig.rotate(-4, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
@@ -57,6 +74,12 @@ def scene(p, W=900, H=1125):
         for ang in (-30, 0, 30):
             a = math.radians(ang - 90); bx, by = W / 2 + 150, y + 40
             dd.line([(bx + 30 * math.cos(a), by + 30 * math.sin(a)), (bx + 70 * math.cos(a), by + 70 * math.sin(a))], fill=(255, 205, 60, 255), width=9)
+    if act == 'walk':        # 뒤쪽 속도선 + 발밑 먼지
+        for k, yy in enumerate((.35, .5, .65)):
+            y0 = y + fig.height * yy; x0 = x + fig.width * .08 - k * 10
+            dd.line([(x0 - 150 + k * 30, y0), (x0 - 40, y0)], fill=(255, 255, 255, 230), width=9)
+        for k, (dx, r) in enumerate(((-.05, 26), (-.14, 20), (-.21, 14))):
+            cx0 = x + fig.width * (.2 + dx); dd.ellipse([cx0 - r, ground - r - 6, cx0 + r, ground + r - 6], fill=(255, 255, 255, 200))
     if act == 'droop':       # 식은땀 한 방울
         sx, sy = W / 2 + 165, y + 180
         drop = Image.new('L', (W, H), 0); ImageDraw.Draw(drop).polygon([(sx, sy - 34), (sx - 17, sy), (sx + 17, sy)], fill=255); ImageDraw.Draw(drop).ellipse([sx - 17, sy - 17, sx + 17, sy + 17], fill=255)
