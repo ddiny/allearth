@@ -4,7 +4,7 @@
 /* 분야 → 소품 (위에서부터 먼저 맞는 것) */
 const FIELD = [
   { prop: 'umbrella',   ko: /폭우|호우|장마|태풍|폭설|대설|눈보라|비가|비 소식|강풍|한파/, en: /\b(rain|storm|typhoon|snow|blizzard|flood)\b/i },
-  { prop: 'gamepad',    ko: /게임|e스포츠|이스포츠|리그 ?오브 ?레전드|LCK|(^|[^A-Za-z0-9])T1(?![A-Za-z0-9])|페이커/, en: /\b(game|gaming|esports|lck)\b/i },
+  { prop: 'gamepad',    ko: /게임|e스포츠|이스포츠|리그 ?오브 ?레전드|LCK|(^|[^A-Za-z0-9])T1(?![A-Za-z0-9])|페이커/, en: /\b(video ?games?|gaming|esports|e-sports|lck|league of legends)\b/i },
   { prop: 'mic',        ko: /신곡|앨범|싱글|발매|컴백|음원|콘서트|가수|공연|예능|토크쇼|톡쇼|방송|리얼리티|진행자|아이돌/, en: /\b(song|album|concert|singer|talk show|reality)\b/i },
   { prop: 'popcorn',    ko: /드라마|영화|개봉|넷플릭스|시리즈|박스오피스/, en: /\b(drama|movie|film|netflix|series)\b/i },
   { prop: 'chart',      ko: /주가|증시|주식|금값|금 ?가격|환율|(?<![가-힣])유가|기름값|휘발유|경제|물가|금리|실적/, en: /\b(stock|shares|price|economy|inflation|gold)\b/i },
