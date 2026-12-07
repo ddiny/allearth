@@ -15,7 +15,7 @@ const FIELD = [
 const WIN = /승리|우승|꺾|연승|역전승|첫 승|결승행|진출|1위|독주|달성|선두/;
 /* 이긴 소식 → 만세 자세로 트로피를 번쩍 */
 const VICTORY = /승리|우승(?!팀|후보|권| 후보)|이겼|꺾|연승|역전승|첫 승/;
-const NEG = /패배|패했|(?<![가-힣])졌|부상|결장|못 나와|실축|강등|탈락|피해|폭우|호우|폭설|대설|하락|급락|논란|비판|취소|사망|무승부|연패/;
+const NEG = /패배|패했|(?<![가-힣])졌|부상|결장|못 나와|실축|강등|탈락|피해|폭우|호우|폭설|대설|하락|급락|논란|비판|취소|사망|연패/;
 const WOW = /기록적|기록|역전|최초|깜짝|처음|사상|최고|\d{3,}호/;
 const SOFT = /신곡|개봉|인기|공개|방영|복귀|화제/;
 /* 어디로 향하는 소식 → 옆모습으로 걷기 */
@@ -47,6 +47,8 @@ export function pickEgung(t) {
   if (GO.test(ko) && face !== 'worried') {
     return { prop: ['soccer', 'basketball', 'mic', 'umbrella'].includes(prop) ? prop : null, face: 'side', action: 'walk' };
   }
+  /* 공 경기 소식은 나쁜 소식이 아니면 신나는 얼굴이 기본 */
+  if (['soccer', 'basketball'].includes(prop) && face === 'flat') face = 'big';
   /* 경제 소식이 나쁘면 내려가는 그래프 */
   if (prop === 'chart' && face === 'worried') prop = 'chart_down';
   return { prop, face, action };

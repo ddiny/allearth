@@ -78,13 +78,26 @@ def scene(p, W=900, H=1125):
         fig, feet, cxf = figure_custom('baseball_' + p['figure'] + ('' if p['face'] == 'big' else '_' + p['face']))
     elif p['face'] == 'cheer': fig, feet, cxf = figure_cheer(p.get('ball'))
     else: fig, feet, cxf = figure_side(p['prop']) if p['face'] == 'side' else figure(p['prop'], p['face'])
-    c1, c2 = BG.get(p['prop'], ((200, 225, 245), (244, 249, 255)))
-    bg = Image.new('RGB', (W, H)); d = ImageDraw.Draw(bg)
-    for y in range(H):
-        t = y / H; d.line([(0, y), (W, y)], fill=tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3)))
-    bg = bg.convert('RGBA')
-    k = (H * .78) / fig.height; fig = fig.resize((int(fig.width * k), int(fig.height * k)), Image.LANCZOS); feet *= k; cxf *= k
-    act = p['action']; ground = H * .93
+    if p.get('bg'):
+        # 소식 사진을 흐리게 깔아요 (가득 채우게 자르고 · 흐리게 · 살짝 어둡게 · 아래쪽은 더 어둡게 해서 에궁이가 떠 보이게)
+        ph = Image.open(p['bg']).convert('RGB'); k = max(W / ph.width, H / ph.height)
+        ph = ph.resize((int(ph.width * k) + 1, int(ph.height * k) + 1), Image.LANCZOS)
+        ph = ph.crop(((ph.width - W) // 2, (ph.height - H) // 2, (ph.width - W) // 2 + W, (ph.height - H) // 2 + H))
+        ph = ph.filter(ImageFilter.GaussianBlur(W / 90))
+        from PIL import ImageEnhance
+        ph = ImageEnhance.Color(ph).enhance(.85); ph = ImageEnhance.Brightness(ph).enhance(.88)
+        bg = ph.convert('RGBA')
+        g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+        for y in range(H): gd.line([(0, y), (W, y)], fill=(20, 22, 28, int(110 * max(0, (y / H - .55) / .45) ** 1.4)))
+        bg = Image.alpha_composite(bg, g)
+    else:
+        c1, c2 = BG.get(p['prop'], ((200, 225, 245), (244, 249, 255)))
+        bg = Image.new('RGB', (W, H)); d = ImageDraw.Draw(bg)
+        for y in range(H):
+            t = y / H; d.line([(0, y), (W, y)], fill=tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3)))
+        bg = bg.convert('RGBA')
+    k = (H * (.68 if p.get('bg') else .78)) / fig.height; fig = fig.resize((int(fig.width * k), int(fig.height * k)), Image.LANCZOS); feet *= k; cxf *= k
+    act = p['action']; ground = H * (.86 if p.get('bg') else .93)
     lift = H * .07 if act in ('jump', 'cheer') else 0
     if act == 'tilt': fig = fig.rotate(8, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
     if act == 'walk':        # 앞으로 살짝 기울여 걷는 느낌
@@ -117,6 +130,9 @@ def scene(p, W=900, H=1125):
         drop = Image.new('L', (W, H), 0); ImageDraw.Draw(drop).polygon([(sx, sy - 34), (sx - 17, sy), (sx + 17, sy)], fill=255); ImageDraw.Draw(drop).ellipse([sx - 17, sy - 17, sx + 17, sy + 17], fill=255)
         bg.paste(Image.new('RGBA', (W, H), (140, 200, 245, 255)), (0, 0), drop)
     return bg.convert('RGB')
-picks = json.load(open(PICKS))
-for i, p in enumerate(picks): scene(p).save(f'{OUT}/scene_{i:02d}.jpg', quality=88)
-print(len(picks))
+if __name__ == '__main__':
+    picks = json.load(open(PICKS))
+    for i, p in enumerate(picks):
+        sz = (1902, 1486) if p.get('bg') else (900, 1125)          # 사진 배경이면 카드 사진 칸 비율
+        scene(p, *sz).save(f'{OUT}/scene_{i:02d}.jpg', quality=90)
+    print(len(picks))
