@@ -39,12 +39,13 @@ export function pickEgung(t) {
   const action = face === 'worried' ? 'droop' : WIN.test(ko) ? 'jump' : face === 'oh' ? 'tilt' : 'stand';
   /* 승리·우승: 두 팔을 들고 트로피를 번쩍 (축구면 발밑에 공도) */
   if (VICTORY.test(ko) && face !== 'worried') return { prop: 'trophy', face: 'cheer', action: 'cheer', ball: prop === 'soccer' ? 'soccer' : null };
-  /* 야구: 투수 소식은 공을 던지는 에궁이, 그 밖은 헬멧 쓴 타자 에궁이 (나쁜 소식은 기본 에궁이 + 배트·공) */
+  /* 야구: 투수 소식은 공을 던지는 에궁이, 그 밖은 헬멧 쓴 타자 에궁이. 표정·행동은 소식 분위기대로 */
   const PITCH = /투수|삼진|완봉|완투|선발|피칭|구속|노히트|세이브|마운드|등판/;
-  if (prop === 'baseball' && face !== 'worried' && !GO.test(ko)) return { prop: 'baseball', face: PITCH.test(ko) ? 'pitcher' : 'batter', action: 'stand' };
+  /* 경기 소식은 나쁜 소식이 아니면 신나는 얼굴이 기본 (홈런·호투 등) */
+  if (prop === 'baseball') return { prop: 'baseball', figure: PITCH.test(ko) ? 'pitcher' : 'batter', face: face === 'flat' ? 'big' : face, action };
   /* 향하는 소식(나쁜 소식 아님)은 옆모습으로 걸어요. 옆모습은 한 손만 보여서 한 손 소품만 들어요 */
   if (GO.test(ko) && face !== 'worried') {
-    return { prop: ['soccer', 'basketball', 'baseball', 'mic', 'umbrella'].includes(prop) ? prop : null, face: 'side', action: 'walk' };
+    return { prop: ['soccer', 'basketball', 'mic', 'umbrella'].includes(prop) ? prop : null, face: 'side', action: 'walk' };
   }
   /* 경제 소식이 나쁘면 내려가는 그래프 */
   if (prop === 'chart' && face === 'worried') prop = 'chart_down';

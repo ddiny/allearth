@@ -106,7 +106,7 @@ def baseball():
             nx, ny = math.cos(tt), math.sin(tt)
             d.line([(x - ny * 8 - nx * 7, y + nx * 8 - ny * 7), (x + ny * 2 + nx * 7, y - nx * 2 + ny * 7)], fill=(200, 60, 60), width=4)
     return sphere(int(c), warp_sphere(fl), spec=.35), ('one', .5, .62)
-P['baseball'] = baseball
+
 # ---------- 5. 트로피 ----------
 def trophy():
     W, H = 520, 640; m = blank(W, H); d = ImageDraw.Draw(m); cx = W / 2
@@ -229,7 +229,7 @@ def bat():
     k = blank(W, H); ImageDraw.Draw(k).ellipse([cx - 30, 752, cx + 30, 800], fill=255)
     knob = shade(k, (196, 144, 86), depth=8, spec=.4)
     return comp((wood, (0, 0)), (grip, (0, 0)), (knob, (0, 0)), size=(W, H)), ('one', .5, .86)
-P['bat'] = bat
+
 
 meta = {}
 for k, fn in P.items():

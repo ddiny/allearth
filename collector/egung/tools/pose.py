@@ -5,7 +5,7 @@ import numpy as np
 EG, PROPS, PICKS, OUT = sys.argv[1:5]
 meta = json.load(open(f'{PROPS}/meta.json'))
 HL, HR, HRAD = (145, 667), (512, 667), 56
-SIZE = {'umbrella': ('w', 750), 'soccer': ('w', 330), 'basketball': ('w', 330), 'baseball': ('w', 215), 'trophy': ('h', 390),
+SIZE = {'umbrella': ('w', 750), 'soccer': ('w', 330), 'basketball': ('w', 330), 'trophy': ('h', 390),
         'mic': ('h', 380), 'newspaper': ('w', 470), 'gamepad': ('w', 420), 'popcorn': ('h', 370), 'chart': ('w', 440), 'chart_down': ('w', 440)}
 LOWER = {'trophy': .22, 'popcorn': .32, 'soccer': .38, 'basketball': .38, 'chart': .58, 'chart_down': .58, 'newspaper': .55}   # 입을 가리지 않게
 BG = {'umbrella': ((70, 92, 120), (120, 140, 160)), 'soccer': ((150, 210, 140), (230, 245, 220)), 'basketball': ((250, 196, 150), (255, 240, 225)),
@@ -17,22 +17,7 @@ def hands(eg, which):
     a = np.array(eg).astype(int); yy, xx = np.mgrid[0:eg.height, 0:eg.width]; m = np.zeros(a.shape[:2], bool)
     for hx, hy in which: m |= (np.hypot(xx - hx, yy - hy) < HRAD + 6) & (a[..., 1] > 195) & (a[..., 0] > 170) & (a[..., 2] < 160)
     h = eg.copy(); h.putalpha(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))); return h
-def figure_baseball(face):
-    """오른손: 배트를 어깨 위로 비스듬히 / 왼손: 야구공"""
-    eg = egimg(face); PT, PS = 600, 300
-    C = Image.new('RGBA', (eg.width + 2 * PS, eg.height + PT + 40), (0, 0, 0, 0)); C.alpha_composite(eg, (PS, PT))
-    bt = Image.open(f'{PROPS}/bat.png'); k = 560 / bt.height; bt = bt.resize((int(bt.width * k), 560), Image.LANCZOS)
-    gx, gy = bt.width / 2, bt.height * .86                        # 손잡이 잡는 곳
-    ang = -28                                                      # 위쪽이 오른쪽 뒤로 기울게
-    big = Image.new('RGBA', (bt.height * 2, bt.height * 2), (0, 0, 0, 0)); big.alpha_composite(bt, (int(bt.height - gx), int(bt.height - gy)))
-    big = big.rotate(ang, resample=Image.BICUBIC)
-    C.alpha_composite(big, (int(PS + HR[0] - bt.height), int(PT + HR[1] - bt.height)))
-    bl = Image.open(f'{PROPS}/baseball.png').resize((180, 180), Image.LANCZOS)
-    C.alpha_composite(bl, (int(PS + HL[0] - 90), int(PT + HL[1] - 112)))
-    C.alpha_composite(hands(eg, [HL, HR]), (PS, PT))
-    feet = PT + eg.height; bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width / 2 - bb[0]
 def figure(prop, face):
-    if prop == 'baseball': return figure_baseball(face)
     if prop == 'soccer': return foot_ball(egimg(face), (eg_w := None) or 455, side=False)
     eg = egimg(face); pr = Image.open(f'{PROPS}/{prop}.png'); dim, size = SIZE[prop]
     s = size / (pr.width if dim == 'w' else pr.height); pr = pr.resize((int(pr.width * s), int(pr.height * s)), Image.LANCZOS)
@@ -62,11 +47,10 @@ def foot_ball(eg, bx, side):
             yy = gy - d * (.25 + k * .22); dd.line([(PS + bx - d * .62 - k * 8, yy), (PS + bx - d * .95 - k * 8, yy)], fill=(255, 255, 255, 230), width=7)
     feet = gy; bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width / 2 - bb[0]
 SIDE_HAND = (42, 680)                                    # 옆모습 앞쪽 손 (원본, 왼쪽을 봄)
-SIDE_SIZE = {'bat': ('h', 380), 'soccer': ('w', 230), 'basketball': ('w', 230), 'baseball': ('w', 170), 'mic': ('h', 330), 'umbrella': ('w', 620)}
+SIDE_SIZE = {'soccer': ('w', 230), 'basketball': ('w', 230), 'mic': ('h', 330), 'umbrella': ('w', 620)}
 def figure_side(prop):
     eg = Image.open(f'{EG}/side.png').convert('RGBA').transpose(Image.FLIP_LEFT_RIGHT)   # 오른쪽(앞)으로 걸어가게
     if prop == 'soccer': return foot_ball(eg, eg.width + 40, side=True)   # 앞발 앞에서 공을 차며 걸어요
-    if prop == 'baseball': prop = 'bat'                                     # 옆모습은 한 손이라 배트만
     hx, hy = eg.width - SIDE_HAND[0], SIDE_HAND[1]
     PT, PS = 600, 260
     C = Image.new('RGBA', (eg.width + 2 * PS, eg.height + PT + 40), (0, 0, 0, 0)); C.alpha_composite(eg, (PS, PT))
@@ -74,11 +58,7 @@ def figure_side(prop):
         pr = Image.open(f'{PROPS}/{prop}.png'); dim, size = SIDE_SIZE[prop]
         k = size / (pr.width if dim == 'w' else pr.height); pr = pr.resize((int(pr.width * k), int(pr.height * k)), Image.LANCZOS)
         mode, fx, fy = meta[prop]
-        if prop in ('soccer', 'basketball', 'baseball'): fx, fy = .3, .5   # 공은 몸 앞으로 내밀어요
-        if prop == 'bat':      # 배트는 앞쪽 위로 비스듬히 (얼굴을 가리지 않게)
-            gx, gy = pr.width / 2, pr.height * .86; Rr = pr.height
-            big = Image.new('RGBA', (Rr * 2, Rr * 2), (0, 0, 0, 0)); big.alpha_composite(pr, (int(Rr - gx), int(Rr - gy)))
-            pr = big.rotate(-38, resample=Image.BICUBIC); fx, fy = .5, .5
+        if prop in ('soccer', 'basketball'): fx, fy = .3, .5   # 공은 몸 앞으로 내밀어요
         C.alpha_composite(pr, (int(PS + hx - fx * pr.width), int(PT + hy - fy * pr.height)))
         C.alpha_composite(hands(eg, [(hx, hy)]), (PS, PT))
     feet = PT + eg.height; bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width / 2 - bb[0]
@@ -94,7 +74,8 @@ def figure_custom(name):
     C = Image.new('RGBA', (eg.width + 2 * PS, eg.height + PT + 40), (0, 0, 0, 0)); C.alpha_composite(eg, (PS, PT))
     feet = PT + eg.height; bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width * .5 - bb[0]
 def scene(p, W=900, H=1125):
-    if p['face'] in ('pitcher', 'batter'): fig, feet, cxf = figure_custom('baseball_' + p['face'])
+    if p.get('figure') in ('pitcher', 'batter'):   # 야구: 투수·타자 에궁이 (표정은 입 모양만 바꾼 그림)
+        fig, feet, cxf = figure_custom('baseball_' + p['figure'] + ('' if p['face'] == 'big' else '_' + p['face']))
     elif p['face'] == 'cheer': fig, feet, cxf = figure_cheer(p.get('ball'))
     else: fig, feet, cxf = figure_side(p['prop']) if p['face'] == 'side' else figure(p['prop'], p['face'])
     c1, c2 = BG.get(p['prop'], ((200, 225, 245), (244, 249, 255)))
