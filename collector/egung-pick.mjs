@@ -3,7 +3,7 @@
 
 /* 분야 → 소품 (위에서부터 먼저 맞는 것) */
 const FIELD = [
-  { prop: 'umbrella',   ko: /폭우|호우|장마|태풍|폭설|대설|눈보라|비가|비 소식|강풍|한파/, en: /\b(rain|storm|typhoon|snow|blizzard|flood)\b/i },
+  { prop: 'umbrella',   ko: /폭우|호우|장마|태풍|폭설|대설|눈보라|비가|비 소식|강풍|한파|날씨|기상|눈과|눈이 (내|오|와)|서리|어는 비/, en: /\b(rain|storm|typhoon|snow|blizzard|flood|weather|forecast|frost)\b/i },
   { prop: 'gamepad',    ko: /게임|e스포츠|이스포츠|리그 ?오브 ?레전드|LCK|(^|[^A-Za-z0-9])T1(?![A-Za-z0-9])|페이커/, en: /\b(video ?games?|gaming|esports|e-sports|lck|league of legends)\b/i },
   { prop: 'mic',        ko: /신곡|앨범|싱글|발매|컴백|음원|콘서트|가수|공연|예능|토크쇼|톡쇼|방송|리얼리티|진행자|아이돌/, en: /\b(song|album|concert|singer|talk show|reality)\b/i },
   { prop: 'popcorn',    ko: /드라마|영화|개봉|넷플릭스|시리즈|박스오피스/, en: /\b(drama|movie|film|netflix|series)\b/i },
@@ -66,17 +66,29 @@ const VARY = [
   { pos: 'left', face: 'smile' },                        // 5번째
 ];
 export function pickDay(topics) {
-  const seen = {};
+  const seen = {}, used = new Set();
+  const ALT = { stand: 'jump', jump: 'stand', tilt: 'jump' };
   return topics.map(t => {
     const p = pickEgung(t), key = p.figure || p.prop || p.face;
     const n = seen[key] = (seen[key] ?? -1) + 1;
-    if (n === 0) return p;
-    /* 축구는 두 번째에 옆모습으로 공을 차며 걷기 */
-    if (p.prop === 'soccer' && p.face === 'big' && n === 1) return { ...p, face: 'side', action: 'walk', pos: 'left' };
-    const v = VARY[n % VARY.length], out = { ...p, ...v };
-    /* 소식 분위기로 정한 표정·행동(기본 '활짝'·'서 있기'가 아닌 것)은 그대로 */
-    if (p.face !== 'big') { out.face = p.face; out.action = p.action; }
-    if (p.figure && !['big', 'smile', 'flat', 'worried', 'oh'].includes(out.face)) out.face = p.face;
+    let out = p;
+    if (n > 0) {
+      /* 축구는 두 번째에 옆모습으로 공을 차며 걷기 */
+      if (p.prop === 'soccer' && p.face === 'big' && n === 1) out = { ...p, face: 'side', action: 'walk', pos: 'left' };
+      else {
+        out = { ...p, ...VARY[n % VARY.length] };
+        /* 소식 분위기로 정한 표정·행동(기본 '활짝'·'서 있기'가 아닌 것)은 그대로 */
+        if (p.face !== 'big') { out.face = p.face; out.action = p.action; }
+        if (p.figure && !['big', 'smile', 'flat', 'worried', 'oh'].includes(out.face)) out.face = p.face;
+      }
+    }
+    /* 같은 소품·표정·행동이 이미 나왔으면 행동과 방향을 바꿔요 (걱정·응원 모습은 행동 유지) */
+    const sig = o => `${key}|${o.face}|${o.action}`;
+    if (used.has(sig(out))) {
+      out = { ...out, flip: !out.flip, pos: out.pos === 'left' ? 'right' : 'left' };
+      if (ALT[out.action] && out.face !== 'worried') out.action = ALT[out.action];
+    }
+    used.add(sig(out));
     return out;
   });
 }
