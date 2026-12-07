@@ -62,8 +62,15 @@ def figure_side(prop):
         C.alpha_composite(pr, (int(PS + hx - fx * pr.width), int(PT + hy - fy * pr.height)))
         C.alpha_composite(hands(eg, [(hx, hy)]), (PS, PT))
     feet = PT + eg.height; bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width / 2 - bb[0]
+def figure_cheer(ball):
+    eg = Image.open(f'{EG}/cheer_trophy.png').convert('RGBA')
+    if ball == 'soccer': return foot_ball(eg, eg.width * .72, side=False)
+    PT, PS = 40, 40
+    C = Image.new('RGBA', (eg.width + 2 * PS, eg.height + PT + 40), (0, 0, 0, 0)); C.alpha_composite(eg, (PS, PT))
+    feet = PT + eg.height; bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width * .47 - bb[0]
 def scene(p, W=900, H=1125):
-    fig, feet, cxf = figure_side(p['prop']) if p['face'] == 'side' else figure(p['prop'], p['face'])
+    if p['face'] == 'cheer': fig, feet, cxf = figure_cheer(p.get('ball'))
+    else: fig, feet, cxf = figure_side(p['prop']) if p['face'] == 'side' else figure(p['prop'], p['face'])
     c1, c2 = BG.get(p['prop'], ((200, 225, 245), (244, 249, 255)))
     bg = Image.new('RGB', (W, H)); d = ImageDraw.Draw(bg)
     for y in range(H):
@@ -71,7 +78,7 @@ def scene(p, W=900, H=1125):
     bg = bg.convert('RGBA')
     k = (H * .78) / fig.height; fig = fig.resize((int(fig.width * k), int(fig.height * k)), Image.LANCZOS); feet *= k; cxf *= k
     act = p['action']; ground = H * .93
-    lift = H * .07 if act == 'jump' else 0
+    lift = H * .07 if act in ('jump', 'cheer') else 0
     if act == 'tilt': fig = fig.rotate(8, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
     if act == 'walk':        # 앞으로 살짝 기울여 걷는 느낌
         fig = fig.rotate(-5, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
@@ -79,12 +86,12 @@ def scene(p, W=900, H=1125):
         fig = fig.resize((fig.width, int(fig.height * .96)), Image.LANCZOS); feet *= .96
         fig = fig.rotate(-4, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
     x = int(W / 2 - cxf); y = int(ground - feet - lift)
-    sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sw = fig.width * (.42 if act == 'jump' else .55)
-    ImageDraw.Draw(sh).ellipse([W / 2 - sw / 2, ground - 22, W / 2 + sw / 2, ground + 22], fill=(0, 0, 0, 55 if act == 'jump' else 90))
+    sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sw = fig.width * (.38 if act in ('jump', 'cheer') else .55)
+    ImageDraw.Draw(sh).ellipse([W / 2 - sw / 2, ground - 22, W / 2 + sw / 2, ground + 22], fill=(0, 0, 0, 55 if act in ('jump', 'cheer') else 90))
     bg = Image.alpha_composite(bg, sh.filter(ImageFilter.GaussianBlur(10)))
     bg.alpha_composite(fig, (x, y))
     dd = ImageDraw.Draw(bg)
-    if act == 'jump':        # 발밑 통통 튀는 선
+    if act in ('jump', 'cheer'):        # 발밑 통통 튀는 선
         for s in (-1, 1):
             for k in (0, 1):
                 x0 = W / 2 + s * (150 + k * 40); dd.line([(x0, ground - lift * .9 + k * 18), (x0 + s * 40, ground - lift * .35 + k * 18)], fill=(255, 255, 255, 230), width=8)

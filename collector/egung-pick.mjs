@@ -13,6 +13,8 @@ const FIELD = [
   { prop: 'soccer',     ko: /축구|리그|더비|프리미어|라리가|세리에|챔피언스|유로파|월드컵|득점|골(?!프)|바르셀로나|레알|아틀레티코|맨유|맨시티|리버풀|첼시|아스널|아르센날|토트넘|에버턴|PSG|라피냐|야말|호날두|음바페|이강인|손흥민/, en: /\b(football|soccer|league|derby|fc)\b/i },
 ];
 const WIN = /승리|우승|꺾|연승|역전승|첫 승|결승행|진출|1위|독주|달성|선두/;
+/* 이긴 소식 → 만세 자세로 트로피를 번쩍 */
+const VICTORY = /승리|우승(?!팀|후보|권| 후보)|이겼|꺾|연승|역전승|첫 승/;
 const NEG = /패배|패했|(?<![가-힣])졌|부상|결장|못 나와|실축|강등|탈락|피해|폭우|호우|폭설|대설|하락|급락|논란|비판|취소|사망|무승부|연패/;
 const WOW = /기록적|기록|역전|최초|깜짝|처음|사상|최고|\d{3,}호/;
 const SOFT = /신곡|개봉|인기|공개|방영|복귀|화제/;
@@ -35,6 +37,8 @@ export function pickEgung(t) {
   /* 행동 */
   /* 행동: 나쁜 소식 → 시무룩, 이긴 소식 → 점프(놀라운 승리도), 놀람 → 갸웃 */
   const action = face === 'worried' ? 'droop' : WIN.test(ko) ? 'jump' : face === 'oh' ? 'tilt' : 'stand';
+  /* 승리·우승: 두 팔을 들고 트로피를 번쩍 (축구면 발밑에 공도) */
+  if (VICTORY.test(ko) && face !== 'worried') return { prop: 'trophy', face: 'cheer', action: 'cheer', ball: prop === 'soccer' ? 'soccer' : null };
   /* 향하는 소식(나쁜 소식 아님)은 옆모습으로 걸어요. 옆모습은 한 손만 보여서 한 손 소품만 들어요 */
   if (GO.test(ko) && face !== 'worried') {
     return { prop: ['soccer', 'basketball', 'baseball', 'mic', 'umbrella'].includes(prop) ? prop : null, face: 'side', action: 'walk' };
