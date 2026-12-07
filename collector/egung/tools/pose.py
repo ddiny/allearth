@@ -108,6 +108,13 @@ def scene(p, W=900, H=1125):
         fig = fig.resize((fig.width, int(fig.height * .96)), Image.LANCZOS); feet *= .96
         fig = fig.rotate(-4, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
     cxp = W * {'left': .34, 'right': .66}.get(p.get('pos'), .5)
+    # 기울이기·반전 뒤 실제 크기로 다시 맞춰요: 머리(귀)가 위쪽 안전 영역(13%)을 넘지 않게, 옆으로도 넘치지 않게
+    top_limit = H * (.13 if p.get('bg') else .04)
+    avail = ground - lift - top_limit
+    if feet > avail or fig.width > W * .9:
+        f2 = min(avail / feet, W * .9 / fig.width)
+        fig = fig.resize((max(1, int(fig.width * f2)), max(1, int(fig.height * f2))), Image.LANCZOS); feet *= f2; cxf *= f2
+    cxp = min(max(cxp, cxf + W * .03), W - (fig.width - cxf) - W * .03)   # 좌우로도 잘리지 않게
     x = int(cxp - cxf); y = int(ground - feet - lift)
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sw = fig.width * (.38 if act in ('jump', 'cheer') else .55)
     ImageDraw.Draw(sh).ellipse([cxp - sw / 2, ground - 22, cxp + sw / 2, ground + 22], fill=(0, 0, 0, 55 if act in ('jump', 'cheer') else 90))
