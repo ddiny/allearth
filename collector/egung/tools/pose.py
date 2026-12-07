@@ -12,7 +12,7 @@ BG = {'umbrella': ((70, 92, 120), (120, 140, 160)), 'soccer': ((150, 210, 140), 
       'baseball': ((170, 215, 160), (235, 245, 230)), 'trophy': ((255, 222, 140), (255, 247, 225)), 'mic': ((215, 190, 245), (245, 238, 255)),
       'newspaper': ((215, 215, 210), (246, 245, 240)), 'gamepad': ((180, 200, 245), (232, 238, 255)), 'popcorn': ((250, 190, 190), (255, 238, 236)),
       'chart': ((190, 230, 200), (240, 250, 242)), 'chart_down': ((235, 205, 205), (250, 242, 242))}
-def egimg(face): return Image.open(f'{EG}/front.png' if face == 'big' else f'{EG}/front_{face}.png').convert('RGBA')
+def egimg(face): return Image.open(f'{EG}/{face}.png').convert('RGBA')        # faces/big.png · smile.png ...
 def hands(eg, which):
     a = np.array(eg).astype(int); yy, xx = np.mgrid[0:eg.height, 0:eg.width]; m = np.zeros(a.shape[:2], bool)
     for hx, hy in which: m |= (np.hypot(xx - hx, yy - hy) < HRAD + 6) & (a[..., 1] > 195) & (a[..., 0] > 170) & (a[..., 2] < 160)

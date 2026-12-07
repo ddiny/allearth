@@ -16,6 +16,11 @@ on:
         type: choice
         options: [ath, allearth]
         default: ath
+      art:
+        description: '카드·릴스 그림 방식 (기본 = 저장소 변수 CARDS_ART, 없으면 사진)'
+        type: choice
+        options: ['기본', '사진', '에궁이']
+        default: '기본'
       photos:
         description: '사진 넣기 (끄면 국기 그래픽)'
         type: boolean
@@ -66,6 +71,8 @@ jobs:
           else
             echo '[]' > out/cards/photo-history.json; echo '사진 기록이 아직 없어요 (처음)'
           fi
+      - name: 에궁이 그림 도구 준비 (Pillow · numpy)
+        run: python3 -c "import PIL, numpy" 2>/dev/null || python3 -m pip install --quiet pillow numpy
       - name: 카드 만들기
         id: cards
         run: node collector/cards.mjs
@@ -75,6 +82,8 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}   # 있으면 사진 없는 화제에 무료 사진 (Pixabay)
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           CARDS_PHOTOS: ${{ github.event_name != 'workflow_dispatch' || inputs.photos }}
+          # 그림 방식: 직접 실행에서 고른 값 → 없으면 저장소 변수 CARDS_ART(photo/egung) → 없으면 사진
+          CARDS_ART: ${{ (inputs.art == '에궁이' && 'egung') || (inputs.art == '사진' && 'photo') || vars.CARDS_ART || 'photo' }}
           CARDS_COUNT: ${{ inputs.count }}
           CARDS_EXCLUDE: ${{ inputs.exclude }}
           CARDS_REBUILD: ${{ inputs.rebuild }}

@@ -5,12 +5,12 @@
 const FIELD = [
   { prop: 'umbrella',   ko: /폭우|호우|장마|태풍|폭설|대설|눈보라|비가|비 소식|강풍|한파/, en: /\b(rain|storm|typhoon|snow|blizzard|flood)\b/i },
   { prop: 'gamepad',    ko: /게임|e스포츠|이스포츠|리그 ?오브 ?레전드|LCK|(^|[^A-Za-z0-9])T1(?![A-Za-z0-9])|페이커/, en: /\b(game|gaming|esports|lck)\b/i },
-  { prop: 'mic',        ko: /신곡|앨범|콘서트|가수|공연|예능|토크쇼|톡쇼|방송|리얼리티|진행자|아이돌/, en: /\b(song|album|concert|singer|talk show|reality)\b/i },
+  { prop: 'mic',        ko: /신곡|앨범|싱글|발매|컴백|음원|콘서트|가수|공연|예능|토크쇼|톡쇼|방송|리얼리티|진행자|아이돌/, en: /\b(song|album|concert|singer|talk show|reality)\b/i },
   { prop: 'popcorn',    ko: /드라마|영화|개봉|넷플릭스|시리즈|박스오피스/, en: /\b(drama|movie|film|netflix|series)\b/i },
   { prop: 'chart',      ko: /주가|증시|주식|금값|금 ?가격|환율|(?<![가-힣])유가|기름값|휘발유|경제|물가|금리|실적/, en: /\b(stock|shares|price|economy|inflation|gold)\b/i },
   { prop: 'basketball', ko: /농구|NBA|KBL|PBA|(?<!\d)\d{2,3}-\d{2,3}(?!\d)/, en: /\b(nba|basketball)\b/i },
   { prop: 'baseball',   ko: /야구|MLB|KBO|홈런|투수|타자|안타|삼진|다저스|양키스|트윈스|타이거즈|자이언츠|베어스|이글스|라이온즈|랜더스|히어로즈|다이노스|오타니|류현진|이정후|김하성|한국시리즈|월드시리즈/, en: /\b(baseball|mlb)\b/i },
-  { prop: 'soccer',     ko: /축구|리그|더비|프리미어|라리가|세리에|챔피언스|유로파|월드컵|득점|골(?!프)|바르셀로나|레알|아틀레티코|맨유|맨시티|리버풀|첼시|아스널|아르센날|토트넘|에버턴|PSG|라피냐|야말|호날두|음바페|이강인|손흥민/, en: /\b(football|soccer|league|derby|fc)\b/i },
+  { prop: 'soccer',     ko: /축구|리그|더비|프리미어|라리가|세리에|챔피언스|유로파|월드컵|득점|\d*호골|결승골|동점골|선제골|역전골|골을|골로|골 |바르셀로나|레알|아틀레티코|맨유|맨시티|리버풀|첼시|아스널|아르센날|토트넘|에버턴|PSG|라피냐|야말|호날두|음바페|이강인|손흥민/, en: /\b(football|soccer|league|derby|fc)\b/i },
 ];
 const WIN = /승리|우승|꺾|연승|역전승|첫 승|결승행|진출|1위|독주|달성|선두/;
 /* 이긴 소식 → 만세 자세로 트로피를 번쩍 */
@@ -25,7 +25,9 @@ const HEAVY = /지진|쓰나미|태풍|홍수|산불|화재|폭발|참사|사망
 export function pickEgung(t) {
   const ko = `${t.title || ''} ${t.short_desc || ''}`, en = t.title_en || '';
   const f = FIELD.find(x => x.ko.test(ko) || (en && x.en.test(en)));
-  let prop = f ? f.prop : null;
+  /* 글로 분야를 모르면 카드의 분류(# 음악 등)로 */
+  const CAT = { '음악': 'mic', '예능': 'mic', '영화': 'popcorn', '드라마': 'popcorn', '게임': 'gamepad', '경제': 'chart', '축구': 'soccer', '농구': 'basketball', '야구': 'baseball' };
+  let prop = f ? f.prop : (CAT[t.category] || null);
   /* 분야는 모르지만 승리 소식이면 트로피, 그 밖은 신문 */
   if (!prop) prop = WIN.test(ko) && !NEG.test(ko) ? 'trophy' : 'newspaper';
   /* 표정 */

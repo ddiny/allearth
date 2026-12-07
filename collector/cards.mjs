@@ -8,6 +8,7 @@
 //  CARDS_COUNT   화제 카드 수 (기본 8 = 표지 + 8 + 마지막 장 10장, 최대 18). 10장을 넘으면 앱에서 직접 올리기용
 //                (인스타 API는 캐러셀 10장까지. 화제가 9개면 마지막 장 없이 10장)
 //  CARDS_EXCLUDE 뺄 나라 코드 (예: JP,US). 한 번 뺀 나라는 그 날짜의 exclude.json 에 남아서, 같은 날짜를 다시 만들어도 계속 빠져요
+//  CARDS_ART     photo(기본) = 찾은 사진 그대로 · egung = 사진을 흐린 배경으로 + 소식에 맞춘 에궁이 (릴스도 같은 그림)
 //  CARDS_REBUILD 1 이면 이미 인스타에 올린 날짜도 다시 만들어요 (기본: 올린 날짜는 건너뜀)
 //  CARDS_PREV    지난 결과(날짜별 exclude.json·posted.json)를 받아 둔 폴더, 기본 out/prev
 //  CARDS_PHOTOS  0 이면 사진 대신 국기 그래픽 (사진 사용 조건을 확인하기 전 등)
@@ -27,6 +28,7 @@ import { loadAllEarth, APP_DIR } from './allearth.mjs';
 import { loadAth } from './ath.mjs';
 import { makeReel } from './reels.mjs';
 import { findPhoto, hasPhotoSource, photoSource, setPhotoHistory, photoHistory } from './photos.mjs';
+import { applyEgungArt } from './egung-art.mjs';
 
 const SOURCE = (process.env.CARDS_SOURCE || 'allearth').toLowerCase() === 'ath' ? 'ath' : 'allearth';
 
@@ -71,6 +73,8 @@ const savedExclude = date => { try { return JSON.parse(readFileSync(`${PREV}/${d
 const PHOTOS = !/^(0|false|no|off)$/i.test(process.env.CARDS_PHOTOS || '');
 /* 릴스 영상(reel.mp4)도 같이 만들기. CARDS_REELS=0 이면 끔 */
 const REELS = !/^(0|false|no|off)$/i.test(process.env.CARDS_REELS || '');
+/* 카드 사진 칸: photo = 찾은 사진 그대로 · egung = 사진을 흐린 배경으로 깔고 소식에 맞춘 에궁이. 릴스도 같은 그림을 써요 */
+const ART = (process.env.CARDS_ART || 'photo').toLowerCase() === 'egung' ? 'egung' : 'photo';
 /* 화제 카드 수: 기본 8개 → 표지 + 8개국 + 마지막 장(더 많은 나라 이야기는…) = 10장 (인스타 API 한도) */
 const COUNT = Math.min(18, Math.max(1, parseInt(process.env.CARDS_COUNT || '8', 10) || 8));
 const OUT = process.env.CARDS_OUT || 'out/cards';
@@ -207,6 +211,12 @@ export async function main() {
     await mkdir(OUT, { recursive: true });
     await writeFile(HISTORY, JSON.stringify(photoHistory()));
   } else if (PHOTOS && topics.some(t => !t.image_url)) log('  · 사진이 없는 화제는 국기 그래픽으로 (PIXABAY_API_KEY 를 넣으면 무료 사진을 찾아 넣어요)');
+  const artWarn = [];
+  if (ART === 'egung') {
+    log('에궁이 그림으로 바꿔요…');
+    try { await applyEgungArt({ topics, dir: OUT, log }); }
+    catch (e) { artWarn.push(`${e.message} — 사진 그대로 만들었어요`); log(`  ⚠ ${e.message}`); }
+  }
   const countries = new Set(topics.map(t => t.cc)).size;
   /* 자동 게시 한도(10장) 안에서 화제를 우선해요: 화제 9개면 마지막 장을 빼고 10장 */
   const withOutro = topics.length + 2 <= MAX_API || topics.length + 1 > MAX_API;
@@ -219,7 +229,7 @@ export async function main() {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const font = loadFont();
   await page.route(FONT_URL, route => font ? route.fulfill({ body: font, contentType: 'font/woff2' }) : route.abort());
-  const files = [], warn = [];
+  const files = [], warn = [...artWarn];
   try {
     const slides = [
       { name: '01-cover.jpg', html: coverHtml({ date, topics, countryCount: countries, total, handle: HANDLE, footText: SOURCE === 'ath' ? '구글 트렌드 기반 · AI 요약' : '' }) },
@@ -261,7 +271,7 @@ export async function main() {
   if (age >= 1 && SOURCE !== 'ath') { warn.unshift(`앱 화제 날짜가 ${date}로 ${age}일 지났어요. 요약의 '오늘'·'내일' 같은 표현이 지금과 맞지 않을 수 있어요. topics.js 를 새로 고친 뒤 올리는 걸 추천해요.`); log(`  ⚠ 화제 날짜 ${date} · ${age}일 지남`); }
   if (total > MAX_API) warn.push(`카드가 ${total}장이라 자동 게시는 안 돼요 (API 한도 10장). Artifacts에서 내려받아 앱으로 올려주세요.`);
 
-  const summary = `## 카드뉴스 (${date} · ${SOURCE === 'ath' ? 'ath 앱 실시간 화제' : 'AllEarth 앱 화제'})\n${countries}개국 ${topics.length}개 화제, 카드 ${total}장\n\n` +
+  const summary = `## 카드뉴스 (${date} · ${SOURCE === 'ath' ? 'ath 앱 실시간 화제' : 'AllEarth 앱 화제'} · 그림: ${ART === 'egung' ? '에궁이' : '사진'})\n${countries}개국 ${topics.length}개 화제, 카드 ${total}장\n\n` +
     topics.map((t, i) => `${i + 2}. **${COUNTRY[t.cc].ko}** ${t.title}`).join('\n') +
     (reel ? `\n\n릴스 영상: reel.mp4 (${reel.topics}개 화제 · ${reel.seconds.toFixed(0)}초, 소리 없음 — 올릴 때 인스타 앱에서 음악을 골라 주세요)` + (reel.caption ? `\n\n릴스 캡션 (복사해서 쓰세요, reel-caption.txt):\n\`\`\`\n${reel.caption}\n\`\`\`` : '') : '') +
     (warn.length ? `\n\n확인 필요:\n${warn.map(w => '- ' + w).join('\n')}` : '') + '\n';
