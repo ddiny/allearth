@@ -88,8 +88,14 @@ def figure_cheer(ball):
     PT, PS = 40, 40
     C = Image.new('RGBA', (eg.width + 2 * PS, eg.height + PT + 40), (0, 0, 0, 0)); C.alpha_composite(eg, (PS, PT))
     feet = PT + eg.height; bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width * .47 - bb[0]
+def figure_custom(name):
+    """받은 이미지 그대로 (투수·타자 에궁이 등)"""
+    eg = Image.open(f'{EG}/{name}.png').convert('RGBA'); PT, PS = 40, 40
+    C = Image.new('RGBA', (eg.width + 2 * PS, eg.height + PT + 40), (0, 0, 0, 0)); C.alpha_composite(eg, (PS, PT))
+    feet = PT + eg.height; bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width * .5 - bb[0]
 def scene(p, W=900, H=1125):
-    if p['face'] == 'cheer': fig, feet, cxf = figure_cheer(p.get('ball'))
+    if p['face'] in ('pitcher', 'batter'): fig, feet, cxf = figure_custom('baseball_' + p['face'])
+    elif p['face'] == 'cheer': fig, feet, cxf = figure_cheer(p.get('ball'))
     else: fig, feet, cxf = figure_side(p['prop']) if p['face'] == 'side' else figure(p['prop'], p['face'])
     c1, c2 = BG.get(p['prop'], ((200, 225, 245), (244, 249, 255)))
     bg = Image.new('RGB', (W, H)); d = ImageDraw.Draw(bg)
