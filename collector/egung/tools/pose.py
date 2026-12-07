@@ -1,0 +1,67 @@
+# 고른 결과(소품·표정·행동)대로 에궁이 그림 만들기
+import sys, json, math
+from PIL import Image, ImageDraw, ImageFilter
+import numpy as np
+EG, PROPS, PICKS, OUT = sys.argv[1:5]
+meta = json.load(open(f'{PROPS}/meta.json'))
+HL, HR, HRAD = (145, 667), (512, 667), 56
+SIZE = {'umbrella': ('w', 750), 'soccer': ('w', 330), 'basketball': ('w', 330), 'baseball': ('w', 215), 'trophy': ('h', 390),
+        'mic': ('h', 380), 'newspaper': ('w', 470), 'gamepad': ('w', 420), 'popcorn': ('h', 370), 'chart': ('w', 440), 'chart_down': ('w', 440)}
+LOWER = {'trophy': .22, 'popcorn': .32, 'soccer': .38, 'basketball': .38, 'chart': .58, 'chart_down': .58, 'newspaper': .55}   # 입을 가리지 않게
+BG = {'umbrella': ((70, 92, 120), (120, 140, 160)), 'soccer': ((150, 210, 140), (230, 245, 220)), 'basketball': ((250, 196, 150), (255, 240, 225)),
+      'baseball': ((170, 215, 160), (235, 245, 230)), 'trophy': ((255, 222, 140), (255, 247, 225)), 'mic': ((215, 190, 245), (245, 238, 255)),
+      'newspaper': ((215, 215, 210), (246, 245, 240)), 'gamepad': ((180, 200, 245), (232, 238, 255)), 'popcorn': ((250, 190, 190), (255, 238, 236)),
+      'chart': ((190, 230, 200), (240, 250, 242)), 'chart_down': ((235, 205, 205), (250, 242, 242))}
+def egimg(face): return Image.open(f'{EG}/front.png' if face == 'big' else f'{EG}/front_{face}.png').convert('RGBA')
+def hands(eg, which):
+    a = np.array(eg).astype(int); yy, xx = np.mgrid[0:eg.height, 0:eg.width]; m = np.zeros(a.shape[:2], bool)
+    for hx, hy in which: m |= (np.hypot(xx - hx, yy - hy) < HRAD + 6) & (a[..., 1] > 195) & (a[..., 0] > 170) & (a[..., 2] < 160)
+    h = eg.copy(); h.putalpha(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))); return h
+def figure(prop, face):
+    eg = egimg(face); pr = Image.open(f'{PROPS}/{prop}.png'); dim, size = SIZE[prop]
+    s = size / (pr.width if dim == 'w' else pr.height); pr = pr.resize((int(pr.width * s), int(pr.height * s)), Image.LANCZOS)
+    mode, fx, fy = meta[prop]; fy = LOWER.get(prop, fy)
+    if mode == 'two': ax, ay, which = (HL[0] + HR[0]) / 2, HL[1], [HL, HR]
+    else: (ax, ay), which = HR, [HR]
+    PT, PS = 600, 260
+    C = Image.new('RGBA', (eg.width + 2 * PS, eg.height + PT + 40), (0, 0, 0, 0))
+    C.alpha_composite(eg, (PS, PT)); C.alpha_composite(pr, (int(PS + ax - fx * pr.width), int(PT + ay - fy * pr.height)))
+    C.alpha_composite(hands(eg, which), (PS, PT))
+    feet = PT + eg.height                               # 발 끝 y
+    bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width / 2 - bb[0]
+def scene(p, W=900, H=1125):
+    fig, feet, cxf = figure(p['prop'], p['face'])
+    c1, c2 = BG[p['prop']]
+    bg = Image.new('RGB', (W, H)); d = ImageDraw.Draw(bg)
+    for y in range(H):
+        t = y / H; d.line([(0, y), (W, y)], fill=tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3)))
+    bg = bg.convert('RGBA')
+    k = (H * .78) / fig.height; fig = fig.resize((int(fig.width * k), int(fig.height * k)), Image.LANCZOS); feet *= k; cxf *= k
+    act = p['action']; ground = H * .93
+    lift = H * .07 if act == 'jump' else 0
+    if act == 'tilt': fig = fig.rotate(8, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
+    if act == 'droop':
+        fig = fig.resize((fig.width, int(fig.height * .96)), Image.LANCZOS); feet *= .96
+        fig = fig.rotate(-4, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
+    x = int(W / 2 - cxf); y = int(ground - feet - lift)
+    sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sw = fig.width * (.42 if act == 'jump' else .55)
+    ImageDraw.Draw(sh).ellipse([W / 2 - sw / 2, ground - 22, W / 2 + sw / 2, ground + 22], fill=(0, 0, 0, 55 if act == 'jump' else 90))
+    bg = Image.alpha_composite(bg, sh.filter(ImageFilter.GaussianBlur(10)))
+    bg.alpha_composite(fig, (x, y))
+    dd = ImageDraw.Draw(bg)
+    if act == 'jump':        # 발밑 통통 튀는 선
+        for s in (-1, 1):
+            for k in (0, 1):
+                x0 = W / 2 + s * (150 + k * 40); dd.line([(x0, ground - lift * .9 + k * 18), (x0 + s * 40, ground - lift * .35 + k * 18)], fill=(255, 255, 255, 230), width=8)
+    if act == 'tilt':        # 머리 위 반짝 표시
+        for ang in (-30, 0, 30):
+            a = math.radians(ang - 90); bx, by = W / 2 + 150, y + 40
+            dd.line([(bx + 30 * math.cos(a), by + 30 * math.sin(a)), (bx + 70 * math.cos(a), by + 70 * math.sin(a))], fill=(255, 205, 60, 255), width=9)
+    if act == 'droop':       # 식은땀 한 방울
+        sx, sy = W / 2 + 165, y + 180
+        drop = Image.new('L', (W, H), 0); ImageDraw.Draw(drop).polygon([(sx, sy - 34), (sx - 17, sy), (sx + 17, sy)], fill=255); ImageDraw.Draw(drop).ellipse([sx - 17, sy - 17, sx + 17, sy + 17], fill=255)
+        bg.paste(Image.new('RGBA', (W, H), (140, 200, 245, 255)), (0, 0), drop)
+    return bg.convert('RGB')
+picks = json.load(open(PICKS))
+for i, p in enumerate(picks): scene(p).save(f'{OUT}/scene_{i:02d}.jpg', quality=88)
+print(len(picks))

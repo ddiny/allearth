@@ -1,0 +1,39 @@
+// 화제에 맞는 에궁이 고르기: 소품(분야) · 표정(분위기) · 행동
+// 제목·요약(한국어)과 영어 제목을 보고 정해요. 카드 적용 전 시험 단계예요.
+
+/* 분야 → 소품 (위에서부터 먼저 맞는 것) */
+const FIELD = [
+  { prop: 'umbrella',   ko: /폭우|호우|장마|태풍|폭설|대설|눈보라|비가|비 소식|강풍|한파/, en: /\b(rain|storm|typhoon|snow|blizzard|flood)\b/i },
+  { prop: 'gamepad',    ko: /게임|e스포츠|이스포츠|리그 ?오브 ?레전드|LCK|(^|[^A-Za-z0-9])T1(?![A-Za-z0-9])|페이커/, en: /\b(game|gaming|esports|lck)\b/i },
+  { prop: 'mic',        ko: /신곡|앨범|콘서트|가수|공연|예능|토크쇼|톡쇼|방송|리얼리티|진행자|아이돌/, en: /\b(song|album|concert|singer|talk show|reality)\b/i },
+  { prop: 'popcorn',    ko: /드라마|영화|개봉|넷플릭스|시리즈|박스오피스/, en: /\b(drama|movie|film|netflix|series)\b/i },
+  { prop: 'chart',      ko: /주가|증시|주식|금값|금 ?가격|환율|(?<![가-힣])유가|기름값|휘발유|경제|물가|금리|실적/, en: /\b(stock|shares|price|economy|inflation|gold)\b/i },
+  { prop: 'basketball', ko: /농구|NBA|KBL|PBA|(?<!\d)\d{2,3}-\d{2,3}(?!\d)/, en: /\b(nba|basketball)\b/i },
+  { prop: 'baseball',   ko: /야구|MLB|KBO|홈런|투수/, en: /\b(baseball|mlb)\b/i },
+  { prop: 'soccer',     ko: /축구|리그|더비|프리미어|라리가|세리에|챔피언스|유로파|월드컵|득점|골(?!프)|바르셀로나|레알|아틀레티코|맨유|맨시티|리버풀|첼시|아스널|아르센날|토트넘|에버턴|PSG|라피냐|야말|호날두|음바페|이강인|손흥민/, en: /\b(football|soccer|league|derby|fc)\b/i },
+];
+const WIN = /승리|우승|꺾|연승|역전승|첫 승|결승행|진출|1위|독주|달성|선두/;
+const NEG = /패배|패했|(?<![가-힣])졌|부상|결장|못 나와|실축|강등|탈락|피해|폭우|호우|폭설|대설|하락|급락|논란|비판|취소|사망|무승부|연패/;
+const WOW = /기록적|기록|역전|최초|깜짝|처음|사상|최고|\d{3,}호/;
+const SOFT = /신곡|개봉|인기|공개|방영|복귀|화제/;
+const HEAVY = /지진|쓰나미|태풍|홍수|산불|화재|폭발|참사|사망|숨져|실종|테러|총격|전쟁|공습|살인|탄핵|시위|파업/;
+
+export function pickEgung(t) {
+  const ko = `${t.title || ''} ${t.short_desc || ''}`, en = t.title_en || '';
+  const f = FIELD.find(x => x.ko.test(ko) || (en && x.en.test(en)));
+  let prop = f ? f.prop : null;
+  /* 분야는 모르지만 승리 소식이면 트로피, 그 밖은 신문 */
+  if (!prop) prop = WIN.test(ko) && !NEG.test(ko) ? 'trophy' : 'newspaper';
+  /* 표정 */
+  let face = 'flat';
+  if (HEAVY.test(ko) || NEG.test(ko)) face = 'worried';
+  else if (WOW.test(ko)) face = 'oh';
+  else if (WIN.test(ko)) face = 'big';
+  else if (SOFT.test(ko)) face = 'smile';
+  /* 행동 */
+  /* 행동: 나쁜 소식 → 시무룩, 이긴 소식 → 점프(놀라운 승리도), 놀람 → 갸웃 */
+  const action = face === 'worried' ? 'droop' : WIN.test(ko) ? 'jump' : face === 'oh' ? 'tilt' : 'stand';
+  /* 경제 소식이 나쁘면 내려가는 그래프 */
+  if (prop === 'chart' && face === 'worried') prop = 'chart_down';
+  return { prop, face, action };
+}
