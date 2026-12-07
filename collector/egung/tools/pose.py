@@ -96,8 +96,10 @@ def scene(p, W=900, H=1125):
         for y in range(H):
             t = y / H; d.line([(0, y), (W, y)], fill=tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3)))
         bg = bg.convert('RGBA')
-    k = (H * (.68 if p.get('bg') else .78)) / fig.height; fig = fig.resize((int(fig.width * k), int(fig.height * k)), Image.LANCZOS); feet *= k; cxf *= k
-    act = p['action']; ground = H * (.86 if p.get('bg') else .93)
+    if p.get('flip'): fig = fig.transpose(Image.FLIP_LEFT_RIGHT); cxf = fig.width - cxf
+    # 사진 칸은 카드마다 높이가 달라 위아래가 잘릴 수 있어요 → 위아래 14% 안쪽(안전 영역)에만 둬요
+    k = (H * (.6 if p.get('bg') else .78)) / fig.height; k = min(k, W * .62 / fig.width); fig = fig.resize((int(fig.width * k), int(fig.height * k)), Image.LANCZOS); feet *= k; cxf *= k
+    act = p['action']; ground = H * (.84 if p.get('bg') else .93)
     lift = H * .07 if act in ('jump', 'cheer') else 0
     if act == 'tilt': fig = fig.rotate(8, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
     if act == 'walk':        # 앞으로 살짝 기울여 걷는 느낌
@@ -105,19 +107,20 @@ def scene(p, W=900, H=1125):
     if act == 'droop':
         fig = fig.resize((fig.width, int(fig.height * .96)), Image.LANCZOS); feet *= .96
         fig = fig.rotate(-4, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
-    x = int(W / 2 - cxf); y = int(ground - feet - lift)
+    cxp = W * {'left': .34, 'right': .66}.get(p.get('pos'), .5)
+    x = int(cxp - cxf); y = int(ground - feet - lift)
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sw = fig.width * (.38 if act in ('jump', 'cheer') else .55)
-    ImageDraw.Draw(sh).ellipse([W / 2 - sw / 2, ground - 22, W / 2 + sw / 2, ground + 22], fill=(0, 0, 0, 55 if act in ('jump', 'cheer') else 90))
+    ImageDraw.Draw(sh).ellipse([cxp - sw / 2, ground - 22, cxp + sw / 2, ground + 22], fill=(0, 0, 0, 55 if act in ('jump', 'cheer') else 90))
     bg = Image.alpha_composite(bg, sh.filter(ImageFilter.GaussianBlur(10)))
     bg.alpha_composite(fig, (x, y))
     dd = ImageDraw.Draw(bg)
     if act in ('jump', 'cheer'):        # 발밑 통통 튀는 선
         for s in (-1, 1):
             for k in (0, 1):
-                x0 = W / 2 + s * (150 + k * 40); dd.line([(x0, ground - lift * .9 + k * 18), (x0 + s * 40, ground - lift * .35 + k * 18)], fill=(255, 255, 255, 230), width=8)
+                x0 = cxp + s * (150 + k * 40); dd.line([(x0, ground - lift * .9 + k * 18), (x0 + s * 40, ground - lift * .35 + k * 18)], fill=(255, 255, 255, 230), width=8)
     if act == 'tilt':        # 머리 위 반짝 표시
         for ang in (-30, 0, 30):
-            a = math.radians(ang - 90); bx, by = W / 2 + 150, y + 40
+            a = math.radians(ang - 90); bx, by = cxp + 150, y + 40
             dd.line([(bx + 30 * math.cos(a), by + 30 * math.sin(a)), (bx + 70 * math.cos(a), by + 70 * math.sin(a))], fill=(255, 205, 60, 255), width=9)
     if act == 'walk':        # 뒤쪽 속도선 + 발밑 먼지
         for k, yy in enumerate((.35, .5, .65)):
@@ -126,7 +129,7 @@ def scene(p, W=900, H=1125):
         for k, (dx, r) in enumerate(((-.05, 26), (-.14, 20), (-.21, 14))):
             cx0 = x + fig.width * (.2 + dx); dd.ellipse([cx0 - r, ground - r - 6, cx0 + r, ground + r - 6], fill=(255, 255, 255, 200))
     if act == 'droop':       # 식은땀 한 방울
-        sx, sy = W / 2 + 165, y + 180
+        sx, sy = cxp + 165, y + 180
         drop = Image.new('L', (W, H), 0); ImageDraw.Draw(drop).polygon([(sx, sy - 34), (sx - 17, sy), (sx + 17, sy)], fill=255); ImageDraw.Draw(drop).ellipse([sx - 17, sy - 17, sx + 17, sy + 17], fill=255)
         bg.paste(Image.new('RGBA', (W, H), (140, 200, 245, 255)), (0, 0), drop)
     return bg.convert('RGB')

@@ -53,3 +53,28 @@ export function pickEgung(t) {
   if (prop === 'chart' && face === 'worried') prop = 'chart_down';
   return { prop, face, action };
 }
+
+/* 하루 카드 전체를 보고 같은 소품이 반복되면 모습을 바꿔요.
+   나쁜 소식(걱정)은 표정을 그대로 두고 위치·반전만 바꿔요 */
+const VARY = [
+  {},                                                    // 1번째: 그대로
+  { flip: true, pos: 'left' },                           // 2번째: 반전 + 왼쪽
+  { pos: 'right', face: 'smile', action: 'jump' },       // 3번째
+  { flip: true, face: 'oh', action: 'tilt' },            // 4번째
+  { pos: 'left', face: 'smile' },                        // 5번째
+];
+export function pickDay(topics) {
+  const seen = {};
+  return topics.map(t => {
+    const p = pickEgung(t), key = p.figure || p.prop || p.face;
+    const n = seen[key] = (seen[key] ?? -1) + 1;
+    if (n === 0) return p;
+    /* 축구는 두 번째에 옆모습으로 공을 차며 걷기 */
+    if (p.prop === 'soccer' && p.face === 'big' && n === 1) return { ...p, face: 'side', action: 'walk', pos: 'left' };
+    const v = VARY[n % VARY.length], out = { ...p, ...v };
+    /* 소식 분위기로 정한 표정·행동(기본 '활짝'·'서 있기'가 아닌 것)은 그대로 */
+    if (p.face !== 'big') { out.face = p.face; out.action = p.action; }
+    if (p.figure && !['big', 'smile', 'flat', 'worried', 'oh'].includes(out.face)) out.face = p.face;
+    return out;
+  });
+}
