@@ -18,6 +18,7 @@ def hands(eg, which):
     for hx, hy in which: m |= (np.hypot(xx - hx, yy - hy) < HRAD + 6) & (a[..., 1] > 195) & (a[..., 0] > 170) & (a[..., 2] < 160)
     h = eg.copy(); h.putalpha(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))); return h
 def figure(prop, face):
+    if prop == 'soccer': return foot_ball(egimg(face), (eg_w := None) or 455, side=False)
     eg = egimg(face); pr = Image.open(f'{PROPS}/{prop}.png'); dim, size = SIZE[prop]
     s = size / (pr.width if dim == 'w' else pr.height); pr = pr.resize((int(pr.width * s), int(pr.height * s)), Image.LANCZOS)
     mode, fx, fy = meta[prop]; fy = LOWER.get(prop, fy)
@@ -29,10 +30,27 @@ def figure(prop, face):
     C.alpha_composite(hands(eg, which), (PS, PT))
     feet = PT + eg.height                               # 발 끝 y
     bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width / 2 - bb[0]
+def foot_ball(eg, bx, side):
+    """축구공을 발 앞 바닥에 두고, 옆모습이면 차서 굴러가는 선을 그려요"""
+    pr = Image.open(f'{PROPS}/soccer.png'); d = 210 if not side else 190
+    pr = pr.resize((d, d), Image.LANCZOS)
+    PT, PS = 600, 260
+    C = Image.new('RGBA', (eg.width + 2 * PS, eg.height + PT + 40), (0, 0, 0, 0)); C.alpha_composite(eg, (PS, PT))
+    gy = PT + eg.height
+    sh = Image.new('RGBA', C.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse([PS + bx - d * .42, gy - 14, PS + bx + d * .42, gy + 10], fill=(0, 0, 0, 70))
+    C = Image.alpha_composite(C, sh.filter(ImageFilter.GaussianBlur(6)))
+    C.alpha_composite(pr, (int(PS + bx - d / 2), int(gy - d + 4)))
+    if side:
+        dd = ImageDraw.Draw(C)
+        for k in range(3):   # 공 뒤 굴러가는 선
+            yy = gy - d * (.25 + k * .22); dd.line([(PS + bx - d * .62 - k * 8, yy), (PS + bx - d * .95 - k * 8, yy)], fill=(255, 255, 255, 230), width=7)
+    feet = gy; bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width / 2 - bb[0]
 SIDE_HAND = (42, 680)                                    # 옆모습 앞쪽 손 (원본, 왼쪽을 봄)
 SIDE_SIZE = {'soccer': ('w', 230), 'basketball': ('w', 230), 'baseball': ('w', 170), 'mic': ('h', 330), 'umbrella': ('w', 620)}
 def figure_side(prop):
     eg = Image.open(f'{EG}/side.png').convert('RGBA').transpose(Image.FLIP_LEFT_RIGHT)   # 오른쪽(앞)으로 걸어가게
+    if prop == 'soccer': return foot_ball(eg, eg.width + 40, side=True)   # 앞발 앞에서 공을 차며 걸어요
     hx, hy = eg.width - SIDE_HAND[0], SIDE_HAND[1]
     PT, PS = 600, 260
     C = Image.new('RGBA', (eg.width + 2 * PS, eg.height + PT + 40), (0, 0, 0, 0)); C.alpha_composite(eg, (PS, PT))
