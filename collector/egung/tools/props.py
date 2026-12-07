@@ -210,6 +210,27 @@ def chart_down():
     return comp((board, (0, 0)), (arrow, (0, 0)), size=(W, H)), ('two', .5, .7)
 P['chart_down'] = chart_down
 
+def bat():
+    """야구 배트: 위가 굵은 몸통(배럴), 아래가 가는 손잡이 + 끝 마개(노브)"""
+    W, H = 160, 820; cx = W / 2; m = blank(W, H); d = ImageDraw.Draw(m)
+    pts = []
+    for i in range(101):                       # 위(0) → 아래(1) 굵기
+        t = i / 100; y = 30 + t * 730
+        r = 46 if t < .42 else 46 - (46 - 17) * min(1, (t - .42) / .38) ** .8
+        pts.append((y, r))
+    d.polygon([(cx - r, y) for y, r in pts] + [(cx + r, y) for y, r in pts[::-1]], fill=255)
+    d.ellipse([cx - 46, 8, cx + 46, 54], fill=255)                  # 둥근 끝
+    wood = shade(m, (214, 160, 98), depth=26, spec=.4, shin=30)
+    g = blank(W, H); ImageDraw.Draw(g).rectangle([cx - 20, 560, cx + 20, 762], fill=255)
+    g = Image.fromarray(np.minimum(np.array(g), np.array(m)))
+    grip = shade(g, (48, 50, 58), depth=8, spec=.2)
+    for y in range(570, 760, 22): ImageDraw.Draw(grip).line([(cx - 18, y), (cx + 18, y + 10)], fill=(28, 30, 36, 255), width=3)
+    grip.putalpha(Image.fromarray(np.minimum(np.array(grip.getchannel('A')), np.array(g))))
+    k = blank(W, H); ImageDraw.Draw(k).ellipse([cx - 30, 752, cx + 30, 800], fill=255)
+    knob = shade(k, (196, 144, 86), depth=8, spec=.4)
+    return comp((wood, (0, 0)), (grip, (0, 0)), (knob, (0, 0)), size=(W, H)), ('one', .5, .86)
+P['bat'] = bat
+
 meta = {}
 for k, fn in P.items():
     im, hold = fn(); im = im.crop(im.getbbox()); im.save(f'{OUT}/{k}.png'); meta[k] = hold; print(k, im.size, hold)
