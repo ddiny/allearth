@@ -55,6 +55,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: 영상 도구 준비 (릴스용 ffmpeg)
+        timeout-minutes: 8
         run: command -v ffmpeg || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
       - name: 지난 사진 기록 가져오기 (같은 사진이 매일 반복되지 않게)
         env:
