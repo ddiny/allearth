@@ -73,6 +73,14 @@ def figure_custom(name):
     eg = Image.open(f'{EG}/{name}.png').convert('RGBA'); PT, PS = 40, 40
     C = Image.new('RGBA', (eg.width + 2 * PS, eg.height + PT + 40), (0, 0, 0, 0)); C.alpha_composite(eg, (PS, PT))
     feet = PT + eg.height; bb = C.getbbox(); C = C.crop(bb); return C, feet - bb[1], PS + eg.width * .5 - bb[0]
+def rot(fig, ang, cx, cy):
+    """발(cx, cy)을 축으로 돌려요. 먼저 넉넉한 빈 판에 옮겨 돌려서 귀·옆이 잘리지 않게 해요"""
+    w, h = fig.size; R = int(math.hypot(max(cx, w - cx), max(cy, h - cy))) + 4
+    can = Image.new('RGBA', (2 * R, 2 * R), (0, 0, 0, 0)); can.paste(fig, (int(R - cx), int(R - cy)))
+    can = can.rotate(ang, resample=Image.BICUBIC); b = can.getbbox()
+    return can.crop(b), R - b[0], R - b[1]
+
+
 def scene(p, W=900, H=1125):
     if p.get('figure') in ('pitcher', 'batter'):   # 야구: 투수·타자 에궁이 (표정은 입 모양만 바꾼 그림)
         fig, feet, cxf = figure_custom('baseball_' + p['figure'] + ('' if p['face'] == 'big' else '_' + p['face']))
@@ -101,12 +109,12 @@ def scene(p, W=900, H=1125):
     k = (H * (.6 if p.get('bg') else .78)) / fig.height; k = min(k, W * .62 / fig.width); fig = fig.resize((int(fig.width * k), int(fig.height * k)), Image.LANCZOS); feet *= k; cxf *= k
     act = p['action']; ground = H * (.84 if p.get('bg') else .93)
     lift = H * .07 if act in ('jump', 'cheer') else 0
-    if act == 'tilt': fig = fig.rotate(8, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
+    if act == 'tilt': fig, cxf, feet = rot(fig, 8, cxf, feet)
     if act == 'walk':        # 앞으로 살짝 기울여 걷는 느낌
-        fig = fig.rotate(-5, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
+        fig, cxf, feet = rot(fig, -5, cxf, feet)
     if act == 'droop':
         fig = fig.resize((fig.width, int(fig.height * .96)), Image.LANCZOS); feet *= .96
-        fig = fig.rotate(-4, resample=Image.BICUBIC, expand=True, center=(cxf, feet))
+        fig, cxf, feet = rot(fig, -4, cxf, feet)
     cxp = W * {'left': .34, 'right': .66}.get(p.get('pos'), .5)
     # 기울이기·반전 뒤 실제 크기로 다시 맞춰요: 머리(귀)가 위쪽 안전 영역(13%)을 넘지 않게, 옆으로도 넘치지 않게
     top_limit = H * (.13 if p.get('bg') else .04)
