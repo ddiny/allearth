@@ -85,6 +85,8 @@ const SCENES = [
   { re: /\b(f1|formula ?1|grand prix|motogp|nascar)\b/i, ko: /(^|[^A-Za-z0-9])F1(?![A-Za-z0-9])|포뮬러|그랑프리|모터스포츠/, q: 'race car track', first: true },
   // 해킹·정보 유출: 고래·군인처럼 엉뚱한 사진이 나오지 않게 컴퓨터 보안 장면으로
   { re: /\b(data breach|breach|hack|hacked|hackers?|cyber ?attack|ransomware|leak)\b/i, ko: /해킹|정보 ?유출|개인 ?정보|사이버 ?공격|랜섬웨어|해커/, q: ['cyber security', 'computer hacker', 'laptop code screen'], first: true },
+  // 결혼·법정 다툼: '장관' 같은 말 때문에 정치(의사당) 사진으로 가지 않게 정치보다 먼저
+  { re: /\b(marriage|wedding|lawsuit|sues?|sued|complaint|court|trial)\b/i, ko: /결혼|혼인|고소|소송|재판|법원|판결/, q: ['wedding rings', 'judge gavel', 'court gavel'], first: true },
   // 군사·국경 긴장: 다른 나라 국기가 크게 나오면 카드 나라와 헷갈려요
   { re: /\b(military|army|troops|border|escalation)\b/i, ko: /군사|군대|국경|병력|교전/, q: ['barbed wire border', 'border fence', 'military patrol'], first: true, not: /flag|banner/ },
   // 동물원·맹수: 제목 검색은 모기 같은 엉뚱한 동물이 나와요
@@ -120,7 +122,7 @@ const SCENES = [
   { re: /\b(stock|stocks|shares|earnings|nasdaq|dow|index|rally|plunge|surge|ipo)\b/i, ko: /주가|증시|주식|실적|나스닥|상장|급락|급등/, q: ['stock market chart', 'stock trading screen', 'financial chart'], first: true },
   { re: /\b(merger|acquisition|takeover)\b/i, ko: /합병|인수|매각|M&A/, q: 'business meeting', first: true },
   { re: /\b(semiconductors?|chips?|chipmaker|hbm|dram|tsmc|hynix|ai|artificial intelligence)\b/i, ko: /반도체|HBM|D램|파운드리|인공지능|(^|[^A-Za-z])AI(?![A-Za-z])/, q: 'semiconductor chip', first: true },
-  { re: /\b(election|vote|president|prime minister|minister|parliament|congress|senate|government|party)\b/i, ko: /선거|투표|대통령|총리|장관|의회|국회|정부|정당/, q: 'parliament building', first: true },
+  { re: /\b(election|vote|president|prime minister|minister|parliament|congress|senate|government|party)\b/i, ko: /선거|투표|대통령|총리|장관|의회|국회|정부|정당/, q: ['press conference microphones', 'podium microphones'], first: true },   // 의사당 사진은 다른 나라 건물이 나오기 쉬워요
   { re: /\b(bitcoin|crypto|ethereum)\b/i, ko: /비트코인|가상화폐|암호화폐/, q: 'cryptocurrency', first: false },
   // 눈: 일반 날씨 사진보다 눈 내린 거리 (동물 사진이 나오지 않게)
   { re: /\b(snow|snowstorm|blizzard|winter storm)\b/i, ko: /대설|폭설|눈보라|강설|겨울 ?폭풍/, q: ['snowy street', 'snowfall city', 'snow storm road'], first: true, not: /wolf|fox|deer|animal|dog|cat|bird/ },
