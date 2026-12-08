@@ -85,6 +85,8 @@ const SCENES = [
   { re: /\b(f1|formula ?1|grand prix|motogp|nascar)\b/i, ko: /(^|[^A-Za-z0-9])F1(?![A-Za-z0-9])|포뮬러|그랑프리|모터스포츠/, q: 'race car track', first: true },
   // 해킹·정보 유출: 고래·군인처럼 엉뚱한 사진이 나오지 않게 컴퓨터 보안 장면으로
   { re: /\b(data breach|breach|hack|hacked|hackers?|cyber ?attack|ransomware|leak)\b/i, ko: /해킹|정보 ?유출|개인 ?정보|사이버 ?공격|랜섬웨어|해커/, q: ['cyber security', 'computer hacker', 'laptop code screen'], first: true },
+  // 군사·국경 긴장: 다른 나라 국기가 크게 나오면 카드 나라와 헷갈려요
+  { re: /\b(military|army|troops|border|escalation)\b/i, ko: /군사|군대|국경|병력|교전/, q: ['barbed wire border', 'border fence', 'military patrol'], first: true, not: /flag|banner/ },
   // 동물원·맹수: 제목 검색은 모기 같은 엉뚱한 동물이 나와요
   { re: /\b(tiger)\b/i, ko: /호랑이/, q: ['tiger', 'bengal tiger'], first: true, not: /toy|statue|cartoon/ },
   { re: /\b(leopard|lion|bear|elephant|zoo)\b/i, ko: /표범|사자|(?<![가-힣])곰|코끼리|동물원/, q: ['zoo animal', 'wild animal'], first: true },
@@ -94,7 +96,7 @@ const SCENES = [
   { re: /\b(scholarships?|exam|admission|university|students?|school)\b/i, ko: /장학금|입시|대입|시험|학생|대학교|학교/, q: ['students classroom', 'school books', 'graduation cap'], first: true },
   { re: /\b(marathon)\b/i, ko: /마라톤/, q: 'marathon runners', first: true },
   { re: /\b(nba|pba|basketball|76ers|lakers|celtics|warriors|bucks|knicks)\b/i, ko: /농구|NBA|KBL|PBA|덩크|(?<!\d)\d{2,3}-\d{2,3}(?!\d)/, q: ['basketball game', 'basketball hoop', 'basketball court', 'basketball ball'], first: true, not: /elephant|animal|dog|cat|monkey|funny|humor|manipulat/ },
-  { re: /\b(nfl|super bowl|cowboys|quarterback|touchdown)\b/i, ko: /미식축구|NFL|슈퍼볼|카우보이스|쿼터백|터치다운/, q: ['american football stadium', 'american football ball', 'american football game'], first: true },
+  { re: /\b(nfl|super bowl|cowboys|quarterback|touchdown)\b/i, ko: /미식축구|NFL|슈퍼볼|카우보이스|쿼터백|터치다운/, q: ['american football stadium', 'american football ball', 'american football game'], first: true, not: /nfl|logo|brand/ },
   { re: /\b(mlb|baseball|kbo|npb|baystars|giants|tigers|dodgers|yankees)\b/i, ko: /야구|MLB|KBO|NPB|홈런|투수|타자|베이스타즈|자이언츠|타이거즈/, q: ['baseball stadium', 'baseball glove', 'baseball bat ball', 'baseball field'], first: true },
   { re: /\b(figure skating|skating|skater)\b/i, ko: /피겨|스케이트|빙상/, q: 'ice skating', first: true },
   { re: /\b(miss universe|miss world|pageant)\b/i, ko: /미스유니버스|미스 유니버스|미스월드|미인대회/, q: 'stage spotlight', first: true },
