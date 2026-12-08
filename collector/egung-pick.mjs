@@ -15,12 +15,12 @@ const FIELD = [
 const WIN = /승리|우승|꺾|연승|역전승|첫 승|결승행|진출|1위|독주|달성|선두/;
 /* 이긴 소식 → 만세 자세로 트로피를 번쩍 */
 const VICTORY = /승리|우승(?!팀|후보|권| 후보)|이겼|꺾|연승|역전승|첫 승/;
-const NEG = /패배|패했|(?<![가-힣])졌|부상|결장|못 나와|실축|강등|탈락|피해|폭우|호우|폭설|대설|하락|급락|논란|비판|취소|사망|연패/;
+const NEG = /패배|패했|(?<![가-힣])졌|부상|결장|못 나와|실축|강등|탈락|피해|폭우|호우|폭설|대설|하락|급락|논란|비판|취소|사망|연패|유출|해킹|사기|부진|밀리고|고소|소송|경고|긴장|충돌|탈출/;
 const WOW = /기록적|기록|역전|최초|깜짝|처음|사상|최고|\d{3,}호/;
 const SOFT = /신곡|개봉|인기|공개|방영|복귀|화제/;
 /* 어디로 향하는 소식 → 옆모습으로 걷기 */
 const GO = /여행|방문|이적|입단|이동|출국|귀국|원정|투어|순방|떠나|향해|향한|결승행|출발|마라톤|행진/;
-const HEAVY = /지진|쓰나미|태풍|홍수|산불|화재|폭발|참사|사망|숨져|실종|테러|총격|전쟁|공습|살인|탄핵|시위|파업/;
+const HEAVY = /지진|쓰나미|태풍|홍수|산불|화재|폭발|참사|사망|숨져|실종|테러|총격|전쟁|공습|살인|탄핵|시위|파업|군사|교전|난민/;
 
 export function pickEgung(t) {
   const ko = `${t.title || ''} ${t.short_desc || ''}`, en = t.title_en || '';
@@ -82,11 +82,12 @@ export function pickDay(topics) {
         if (p.figure && !['big', 'smile', 'flat', 'worried', 'oh'].includes(out.face)) out.face = p.face;
       }
     }
-    /* 같은 소품·표정·행동이 이미 나왔으면 행동과 방향을 바꿔요 (걱정·응원 모습은 행동 유지) */
+    /* 같은 소품·표정·행동이 이미 나왔으면 방향을 바꿔요 */
     const sig = o => `${key}|${o.face}|${o.action}`;
     if (used.has(sig(out))) {
       out = { ...out, flip: !out.flip, pos: out.pos === 'left' ? 'right' : 'left' };
-      if (ALT[out.action] && out.face !== 'worried') out.action = ALT[out.action];
+      /* 신나는 얼굴일 때만 행동을 바꿔요. 덤덤·놀람·걱정 소식에서 점프하지 않게 */
+      if (ALT[out.action] && ['big', 'smile'].includes(out.face)) out.action = ALT[out.action];
     }
     used.add(sig(out));
     return out;
