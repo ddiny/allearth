@@ -95,7 +95,7 @@ const SCENES = [
   // 한파·영하: 비 오는 창문 대신 서리·얼음
   { re: /\b(cold wave|cold snap|freezing|frost|sub-?zero)\b/i, ko: /한파|영하|혹한|추위|서리/, q: ['frost window', 'frozen ice', 'winter frost'], first: true, not: /animal|dog|cat|bird/ },
   // 장학금·입시·교육
-  { re: /\b(scholarships?|exam|admission|university|students?|school)\b/i, ko: /장학금|입시|대입|시험|학생|대학교|학교/, q: ['students classroom', 'school books', 'graduation cap'], first: true },
+  { re: /\b(scholarships?|exam|admission|university|students?|school)\b/i, ko: /장학금|입시|대입|시험|학생|대학교|학교/, q: ['students exam', 'students classroom', 'graduation ceremony'], first: true, not: /stone|pebble|rock|toy|figurine|miniature|lego|doll|still life/ },
   { re: /\b(marathon)\b/i, ko: /마라톤/, q: 'marathon runners', first: true },
   { re: /\b(nba|pba|basketball|76ers|lakers|celtics|warriors|bucks|knicks)\b/i, ko: /농구|NBA|KBL|PBA|덩크|(?<!\d)\d{2,3}-\d{2,3}(?!\d)/, q: ['basketball game', 'basketball hoop', 'basketball court', 'basketball ball'], first: true, not: /elephant|animal|dog|cat|monkey|funny|humor|manipulat/ },
   { re: /\b(nfl|super bowl|cowboys|quarterback|touchdown)\b/i, ko: /미식축구|NFL|슈퍼볼|카우보이스|쿼터백|터치다운/, q: ['american football stadium', 'american football ball', 'american football game'], first: true, not: /nfl|logo|brand/ },
