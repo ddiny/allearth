@@ -178,12 +178,12 @@ function caption({ date, topics, countries }) {
 /* ---------- 실행 ---------- */
 export async function main() {
   const { topics, date } = await pick();
-  /* 검수에서 고친 글 (collector/overrides/날짜.json, 나라 코드별 title·short_desc·when). 앱 데이터는 그대로 두고 그날 카드에만 적용해요 */
+  /* 검수에서 고친 글 (collector/overrides/날짜.json, 나라 코드별 title·short_desc·when·keyword(해시태그)). 앱 데이터는 그대로 두고 그날 카드에만 적용해요 */
   try {
     const fix = JSON.parse(readFileSync(new URL(`./overrides/${date}.json`, import.meta.url), 'utf8'));
     for (const t of topics) {
       const f = fix[t.cc]; if (!f) continue;
-      for (const k of ['title', 'short_desc', 'when']) if (typeof f[k] === 'string' && f[k].trim()) t[k] = f[k].trim();
+      for (const k of ['title', 'short_desc', 'when', 'keyword']) if (typeof f[k] === 'string' && f[k].trim()) t[k] = f[k].trim();
       log(`  · ${t.cc} 검수한 글로 바꿔요 (${Object.keys(f).join(', ')})`);
     }
   } catch (e) { if (e.code !== 'ENOENT') log(`  ⚠ 검수 파일을 읽지 못했어요: ${e.message}`); }
