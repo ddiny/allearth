@@ -87,6 +87,10 @@ const SCENES = [
   { re: /\b(data breach|breach|hack|hacked|hackers?|cyber ?attack|ransomware|leak)\b/i, ko: /해킹|정보 ?유출|개인 ?정보|사이버 ?공격|랜섬웨어|해커/, q: ['cyber security', 'computer hacker', 'laptop code screen'], first: true },
   // 결혼·법정 다툼: '장관' 같은 말 때문에 정치(의사당) 사진으로 가지 않게 정치보다 먼저
   { re: /\b(marriage|wedding|lawsuit|sues?|sued|complaint|court|trial)\b/i, ko: /결혼|혼인|고소|소송|재판|법원|판결/, q: ['wedding rings', 'judge gavel', 'court gavel'], first: true },
+  // 무인기·미사일 공격: 제목 검색은 강·들판 같은 엉뚱한 풍경이 나와요
+  { re: /\b(drone strike|drone attack|missile|houthis?|rebels?)\b/i, ko: /무인기|드론 ?공격|미사일|반군|후티/, q: ['military drone', 'drone sky', 'air defense'], first: true, not: /toy|camera|wedding|selfie|hobby|flag/ },
+  // 배구: 'Statement' 같은 제목 검색은 엉뚱한 글자 사진이 나와요
+  { re: /\b(volleyball|voleybol)\b/i, ko: /배구|볼리볼/, q: ['volleyball net', 'volleyball ball', 'volleyball game'], first: true },
   // 군사·국경 긴장: 다른 나라 국기가 크게 나오면 카드 나라와 헷갈려요
   { re: /\b(military|army|troops|border|escalation)\b/i, ko: /군사|군대|국경|병력|교전/, q: ['barbed wire border', 'border fence', 'military patrol'], first: true, not: /flag|banner/ },
   // 동물원·맹수: 제목 검색은 모기 같은 엉뚱한 동물이 나와요
