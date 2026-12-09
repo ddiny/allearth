@@ -126,6 +126,7 @@ mark {
 
 /* =====================================================================
    2장~ · 나라별 화제  (.card.s-topic)
+   설명은 늘 두 줄 자리를 잡아요: 한 줄짜리 설명이어도 사진 칸 높이가 다른 장과 같게
    ===================================================================== */
 .s-topic .who { display: flex; align-items: center; gap: 20px; }
 .s-topic .who .flag { width: 92px; height: 69px; border-radius: 12px; }
@@ -149,7 +150,7 @@ mark {
 .s-topic .credit { position: absolute; right: 26px; bottom: 34px; color: rgba(255,255,255,.92); font-size: 15px; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
 
 .s-topic h2 { flex: none; margin-top: 42px; font: 860 78px/1.16 var(--f-body); letter-spacing: -.055em; }
-.s-topic .short { flex: none; margin-top: 20px; font-size: 32px; line-height: 1.5; font-weight: 500; color: var(--ink-2); letter-spacing: -.03em; }
+.s-topic .short { flex: none; min-height: 3em; margin-top: 20px; font-size: 32px; line-height: 1.5; font-weight: 500; color: var(--ink-2); letter-spacing: -.03em; }
 .s-topic .why { flex: none; margin-top: 28px; display: flex; flex-direction: column; gap: 12px; list-style: none; }
 .s-topic .why li { display: flex; align-items: center; gap: 16px; font-size: 27px; font-weight: 700; line-height: 1.3; letter-spacing: -.03em; }
 .s-topic .why li span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
