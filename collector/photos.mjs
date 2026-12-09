@@ -90,7 +90,7 @@ const SCENES = [
   // 무인기·미사일 공격: 제목 검색은 강·들판 같은 엉뚱한 풍경이 나와요
   { re: /\b(drone strike|drone attack|missile|houthis?|rebels?)\b/i, ko: /무인기|드론 ?공격|미사일|반군|후티/, q: ['military drone', 'air defense missile', 'missile launch'], first: true, not: /toy|camera|wedding|selfie|hobby|flag|agri|farm|cotton|crop|field|spray/ },
   // 배구: 'Statement' 같은 제목 검색은 엉뚱한 글자 사진이 나와요
-  { re: /\b(volleyball|voleybol)\b/i, ko: /배구|볼리볼/, q: ['volleyball net', 'volleyball ball', 'volleyball game'], first: true },
+  { re: /\b(volleyball|voleybol)\b/i, ko: /배구|볼리볼/, q: ['volleyball ball', 'volleyball net'], first: true, not: /player|people|person|woman|women|man|men|girl|boy|team|athlete/ },   // 다른 팀 선수가 나오지 않게 공·네트만
   // 군사·국경 긴장: 다른 나라 국기가 크게 나오면 카드 나라와 헷갈려요
   { re: /\b(military|army|troops|border|escalation)\b/i, ko: /군사|군대|국경|병력|교전/, q: ['barbed wire border', 'border fence', 'military patrol'], first: true, not: /flag|banner/ },
   // 동물원·맹수: 제목 검색은 모기 같은 엉뚱한 동물이 나와요
@@ -126,7 +126,7 @@ const SCENES = [
   { re: /\b(stock|stocks|shares|earnings|nasdaq|dow|index|rally|plunge|surge|ipo)\b/i, ko: /주가|증시|주식|실적|나스닥|상장|급락|급등/, q: ['stock market chart', 'stock trading screen', 'financial chart'], first: true },
   { re: /\b(merger|acquisition|takeover)\b/i, ko: /합병|인수|매각|M&A/, q: 'business meeting', first: true },
   { re: /\b(semiconductors?|chips?|chipmaker|hbm|dram|tsmc|hynix|ai|artificial intelligence)\b/i, ko: /반도체|HBM|D램|파운드리|인공지능|(^|[^A-Za-z])AI(?![A-Za-z])/, q: 'semiconductor chip', first: true },
-  { re: /\b(election|vote|president|prime minister|minister|parliament|congress|senate|government|party)\b/i, ko: /선거|투표|대통령|총리|장관|의회|국회|정부|정당/, q: ['press conference', 'microphones podium', 'microphones'], first: true, not: /security|guard|police/ },   // 의사당 사진은 다른 나라 건물이 나오기 쉬워요
+  { re: /\b(election|vote|president|prime minister|minister|parliament|congress|senate|government|party)\b/i, ko: /선거|투표|대통령|총리|장관|의회|국회|정부|정당/, q: ['microphones podium', 'microphone stand', 'microphones'], first: true, not: /security|guard|police|press|people|person|man|woman|crowd|president|obama|white house|politician|speaker|singer|concert/ },   // 실존 인물(다른 나라 정치인)이 나오지 않게 물건만   // 의사당 사진은 다른 나라 건물이 나오기 쉬워요
   { re: /\b(bitcoin|crypto|ethereum)\b/i, ko: /비트코인|가상화폐|암호화폐/, q: 'cryptocurrency', first: false },
   // 눈: 일반 날씨 사진보다 눈 내린 거리 (동물 사진이 나오지 않게)
   { re: /\b(snow|snowstorm|blizzard|winter storm)\b/i, ko: /대설|폭설|눈보라|강설|겨울 ?폭풍/, q: ['snowy street', 'snowfall city', 'snow storm road'], first: true, not: /wolf|fox|deer|animal|dog|cat|bird/ },
