@@ -165,7 +165,7 @@ function caption({ date, topics, countries }) {
     `${countries}개국에서 지금 일어나는 이야기를 모았어요.`,
     ...(SOURCE === 'ath' ? ['나라별 구글 트렌드 급상승 검색어와 관련 뉴스를 AI로 요약했어요. 정확한 내용은 원문 기사로 확인해 주세요.'] : []),
     '',
-    ...topics.map(t => `${COUNTRY[t.cc].ko} | ${t.title}${t.when ? ` (${t.when})` : ''}`),
+    ...topics.map(t => `${flagEmoji(t.cc)} ${COUNTRY[t.cc].ko} | ${t.title}${t.when ? ` (${t.when})` : ''}`),   // 릴스 캡션처럼 국기 이모지
     '',
     '출처',
     ...topics.filter(t => t.source_name).map(t => `${COUNTRY[t.cc].ko}: ${t.source_name}`),
