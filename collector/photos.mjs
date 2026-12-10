@@ -94,7 +94,7 @@ const SCENES = [
   // 군사·국경 긴장: 다른 나라 국기가 크게 나오면 카드 나라와 헷갈려요
   { re: /\b(military|army|troops|border|escalation)\b/i, ko: /군사|군대|국경|병력|교전/, q: ['barbed wire border', 'border fence', 'military patrol'], first: true, not: /flag|banner/ },
   // 동물원·맹수: 제목 검색은 모기 같은 엉뚱한 동물이 나와요
-  { re: /\b(tiger)\b/i, ko: /호랑이/, q: ['tiger', 'bengal tiger'], first: true, not: /toy|statue|cartoon/ },
+  { re: /\b(tiger)\b/i, ko: /호랑이/, q: ['tiger', 'bengal tiger'], first: true, not: /toy|statue|cartoon|white/ },
   { re: /\b(leopard|lion|bear|elephant|zoo)\b/i, ko: /표범|사자|(?<![가-힣])곰|코끼리|동물원/, q: ['zoo animal', 'wild animal'], first: true },
   // 한파·영하: 비 오는 창문 대신 서리·얼음
   { re: /\b(cold wave|cold snap|freezing|frost|sub-?zero)\b/i, ko: /한파|영하|혹한|추위|서리/, q: ['frost window', 'frozen ice', 'winter frost'], first: true, not: /animal|dog|cat|bird/ },
@@ -119,7 +119,7 @@ const SCENES = [
   { re: /\b(drama|series|season finale|finale|episode|sitcom|tv show|tv|telenovela|dizi|game show|reality show|broadcast|presenter|talk show)\b/i,
     ko: /드라마(?!틱)|예능|게임쇼|TV ?쇼|티비|토크쇼|(^|\s)쇼(?!핑)|시즌 종영|종영|방송|시청률|리얼리티|진행자/, q: ['watching tv', 'tv studio', 'television screen'], first: true, not: /sad|stress|angry|frustrat|depress|headache|crying|worried/ },
   { re: /\b(movie|film|box office|premiere|cinema)\b/i, ko: /영화|박스오피스|개봉|시사회|흥행|헝거게임/, q: ['cinema', 'movie theater seats', 'film reel', 'popcorn movie'], first: true, not: /vpn|laptop|computer|netflix|streaming/ },
-  { re: /\b(gta|video ?games?|gaming|playstation|ps5|xbox|nintendo|switch 2|steam|esports|e-sports)\b/i, ko: /(?<!헝거)게임(?!쇼)|GTA|닌텐도|플레이스테이션|엑스박스|스팀|e스포츠/, q: ['video game controller', 'gaming setup', 'gamer'], first: true },
+  { re: /\b(gta|video ?games?|gaming|playstation|ps5|xbox|nintendo|switch 2|steam|esports|e-sports)\b/i, ko: /(?<!헝거)게임(?!쇼)|GTA|닌텐도|플레이스테이션|엑스박스|스팀|e스포츠/, q: ['video game controller', 'game controller', 'gamepad'], first: true, not: /bed|bedroom|sofa|couch|child|kid|boy|girl|person|people|man|woman/ },
   { re: /\b(concert|album|single|tour|k-?pop|singer|band)\b/i, ko: /콘서트|앨범|컴백|공연|가수|아이돌/, q: ['concert stage', 'concert crowd', 'microphone stage'], first: true },
   { re: /\b(trade|tariffs?|exports?|imports?)\b/i, ko: /무역|관세|수출|수입/, q: 'cargo containers port', first: true },
   { re: /\b(oil|gasoline|petrol|fuel)\b/i, ko: /유가|난방유|휘발유|기름값|석유/, q: ['gas station', 'fuel pump', 'gas pump nozzle'], first: true, not: /wine|whisk|beer|winery|cellar/ },
