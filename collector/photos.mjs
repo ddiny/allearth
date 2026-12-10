@@ -126,6 +126,7 @@ const SCENES = [
   { re: /\b(stock|stocks|shares|earnings|nasdaq|dow|index|rally|plunge|surge|ipo)\b/i, ko: /주가|증시|주식|실적|나스닥|상장|급락|급등/, q: ['stock market chart', 'stock trading screen', 'financial chart'], first: true },
   { re: /\b(merger|acquisition|takeover)\b/i, ko: /합병|인수|매각|M&A/, q: 'business meeting', first: true },
   { re: /\b(semiconductors?|chips?|chipmaker|hbm|dram|tsmc|hynix|ai|artificial intelligence)\b/i, ko: /반도체|HBM|D램|파운드리|인공지능|(^|[^A-Za-z])AI(?![A-Za-z])/, q: 'semiconductor chip', first: true },
+  { re: /\b(tax|taxes|austerity|fiscal|budget)\b/i, ko: /증세|세금|감세|재정|긴축|예산안/, q: ['tax calculator', 'coins stack', 'calculator money'], first: true, not: /person|people|man|woman|flower|toy/ },
   { re: /\b(election|vote|president|prime minister|minister|parliament|congress|senate|government|party)\b/i, ko: /선거|투표|대통령|총리|장관|의회|국회|정부|정당/, q: ['microphones podium', 'microphone stand', 'microphones'], first: true, not: /security|guard|police|press|people|person|man|woman|crowd|president|obama|white house|politician|speaker|singer|concert/ },   // 실존 인물(다른 나라 정치인)이 나오지 않게 물건만   // 의사당 사진은 다른 나라 건물이 나오기 쉬워요
   { re: /\b(bitcoin|crypto|ethereum)\b/i, ko: /비트코인|가상화폐|암호화폐/, q: 'cryptocurrency', first: false },
   // 눈: 일반 날씨 사진보다 눈 내린 거리 (동물 사진이 나오지 않게)
