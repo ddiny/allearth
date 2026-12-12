@@ -1,0 +1,66 @@
+{
+ "date": "2026-12-12",
+ "countries": 8,
+ "slides": [
+  "01-cover.jpg",
+  "02-jp.jpg",
+  "03-kr.jpg",
+  "04-tw.jpg",
+  "05-sa.jpg",
+  "06-in.jpg",
+  "07-uk.jpg",
+  "08-fr.jpg",
+  "09-co.jpg",
+  "10-outro.jpg"
+ ],
+ "topics": [
+  {
+   "cc": "JP",
+   "title": "탁구 WTT 파이널스 홍콩",
+   "source": "https://news.ntv.co.jp/category/sports/d6312749d3eb4eb0a608be7cd4edf35a",
+   "photo": "사진: No-longer-here / Pixabay"
+  },
+  {
+   "cc": "KR",
+   "title": "넥슨 새 대표에 강대현",
+   "source": "https://www.koreadaily.com/article/20261210153603470",
+   "photo": "사진: quakeboy / Pixabay"
+  },
+  {
+   "cc": "TW",
+   "title": "2027년 띠별 운세",
+   "source": "https://udn.com/news/story/7268/9903770",
+   "photo": "사진: ha11ok / Pixabay"
+  },
+  {
+   "cc": "SA",
+   "title": "후티, 리야드에 또 미사일",
+   "source": "https://www.aljazeera.com/news/liveblog/2026/12/12/iran-war-live-houthi-missiles-target-riyadh-as-yemen-fighting-escalates",
+   "photo": "사진: donwhite84 / Pixabay"
+  },
+  {
+   "cc": "IN",
+   "title": "영화 '에타' 흥행 돌풍",
+   "source": "https://www.indiatv.in/entertainment/bollywood/eetha-box-office-collection-day-5-shraddha-kapoor-film-earned-56-83-crore-worldwide-2026-12-09-1258779",
+   "photo": "사진: PabloJimeno / Pixabay"
+  },
+  {
+   "cc": "UK",
+   "title": "영국, 에리트레아 비자 중단",
+   "source": "https://www.o2.pl/informacje/wielka-brytania-wstrzymuje-wydawanie-wiz-obywatelom-erytrei-to-pierwszy-taki-przypadek-7360234894809120a",
+   "photo": "사진: jaydeep_ / Pixabay"
+  },
+  {
+   "cc": "FR",
+   "title": "피레네 스키장 문 연다",
+   "source": "https://actu.fr/occitanie/les-angles_66004/8-pistes-vont-ouvrir-malgre-le-manque-de-neige-cette-grande-station-de-ski-des-pyrenees-annonce-sa-reouverture_65167670.html",
+   "photo": "사진: Carlosgmenezo / Pixabay"
+  },
+  {
+   "cc": "CO",
+   "title": "유통사 새로운 전략",
+   "source": "https://redmas.com.co/tendencias/grupo-exito-se-la-juega-por-negocio-distinto-a-sus-supermercados-mueve-ficha-en-colombia-con-nuevos-productos-para-clientes-20261210-0013.html",
+   "photo": "사진: cpastrick / Pixabay"
+  }
+ ]
+}
