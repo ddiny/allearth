@@ -76,6 +76,7 @@ const SCENES = [
   // 독감·감기: 아픈 사람 얼굴보다 체온계·약 같은 물건으로
   { re: /\b(flu|influenza|cold season|vaccine|vaccination)\b/i, ko: /독감|감기|인플루엔자|호흡기 ?질환|백신|예방접종/, q: ['thermometer', 'medicine pills', 'vaccine syringe'], first: true, not: /child|baby|kid|boy|girl|person|people|man|woman|patient|face/ },
   { re: /\b(table tennis|ping ?pong|wtt)\b/i, ko: /탁구|WTT/, q: ['ping pong paddle', 'table tennis paddle', 'table tennis ball'], first: true, not: /person|people|man|woman|child|kid|beer|neon|play|room/ },
+  { re: /\b(visa|visas|passport)\b/i, ko: /비자|여권/, q: ['passport stamp', 'passport visa', 'passport travel'], first: true, not: /person|people|man|woman|flag/ },
   // 크리켓: 'Test 경기'·'match' 때문에 축구로 가지 않게 축구보다 먼저
   { re: /\b(cricket|ipl|test match|odi|t20)\b/i, ko: /크리켓|테스트 ?경기|IPL/, q: ['cricket ball', 'cricket bat', 'cricket stadium'], first: true },
   // 선거: 국회의사당 사진은 다른 나라 건물이 나오기 쉬워서 투표함으로
@@ -129,7 +130,6 @@ const SCENES = [
   { re: /\b(semiconductors?|chips?|chipmaker|hbm|dram|tsmc|hynix|ai|artificial intelligence)\b/i, ko: /반도체|HBM|D램|파운드리|인공지능|(^|[^A-Za-z])AI(?![A-Za-z])/, q: 'semiconductor chip', first: true },
   { re: /\b(tax|taxes|austerity|fiscal|budget)\b/i, ko: /증세|세금|감세|재정|긴축|예산안|지원금|보조금/, q: ['tax calculator', 'coins stack', 'calculator money'], first: true, not: /person|people|man|woman|flower|toy|euro|dollar|pound/ },
   { re: /\b(defen[cs]e expo|arms fair|airshow|air show)\b/i, ko: /방산|방위 ?산업|국방 ?전시|에어쇼/, q: ['airshow jet', 'fighter jet airshow', 'military aircraft'], first: true, not: /flag|logo|toy|model|crash/ },
-  { re: /\b(visa|visas|passport)\b/i, ko: /비자|여권/, q: ['passport stamp', 'passport visa', 'passport travel'], first: true, not: /person|people|man|woman|flag/ },
   { re: /\b(election|vote|president|prime minister|minister|parliament|congress|senate|government|party)\b/i, ko: /선거|투표|대통령|총리|장관|의회|국회|정부|정당/, q: ['microphones podium', 'microphone stand', 'microphones'], first: true, not: /security|guard|police|press|people|person|man|woman|crowd|president|obama|white house|politician|speaker|singer|concert/ },   // 실존 인물(다른 나라 정치인)이 나오지 않게 물건만   // 의사당 사진은 다른 나라 건물이 나오기 쉬워요
   { re: /\b(bitcoin|crypto|ethereum)\b/i, ko: /비트코인|가상화폐|암호화폐/, q: 'cryptocurrency', first: false },
   // 눈: 일반 날씨 사진보다 눈 내린 거리 (동물 사진이 나오지 않게)
