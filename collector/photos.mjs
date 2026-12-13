@@ -66,6 +66,7 @@ const SCENES = [
   // re: 영어 제목 · ko: 한국어 제목·요약 (앱 데이터의 한국어 문장이 화제 종류를 더 잘 알려줘요). 위에서부터 먼저 맞는 것을 써요
   // 재난은 맨 앞: 다른 말(경기·방송 등)과 섞여도 재난 사진이 맞아요. 사람 얼굴이 크게 나오지 않는 장면으로 찾아요
   { re: /\b(earthquake|quake|tsunami)\b/i, ko: /지진|쓰나미|여진/, q: 'seismograph', first: true },
+  { re: /\b(tornado|tornadoes|thunderstorm|severe storm)\b/i, ko: /토네이도|폭풍/, q: ['storm clouds', 'lightning storm', 'dark storm clouds'], first: true, not: /person|people|man|woman|city|building|street/ },
   { re: /\b(flood|flooding)\b/i, ko: /홍수|침수|범람/, q: 'flood water street', first: true },
   { re: /\b(wildfire|bushfire|forest fire)\b/i, ko: /산불/, q: 'forest fire smoke', first: true },
   // 금·보석: 시세 기사라도 주식 차트보다 금 사진이 맞아요
@@ -122,6 +123,7 @@ const SCENES = [
     ko: /드라마(?!틱)|예능|게임쇼|TV ?쇼|티비|토크쇼|(^|\s)쇼(?!핑)|시즌 종영|종영|방송|시청률|리얼리티|진행자/, q: ['watching tv', 'tv studio', 'television screen'], first: true, not: /sad|stress|angry|frustrat|depress|headache|crying|worried/ },
   { re: /\b(movie|film|box office|premiere|cinema)\b/i, ko: /영화|박스오피스|개봉|시사회|흥행|헝거게임/, q: ['cinema', 'movie theater seats', 'film reel', 'popcorn movie'], first: true, not: /vpn|laptop|computer|netflix|streaming/ },
   { re: /\b(gta|video ?games?|gaming|playstation|ps5|xbox|nintendo|switch 2|steam|esports|e-sports)\b/i, ko: /(?<!헝거)게임(?!쇼)|넥슨|엔씨소프트|넷마블|메이플|던전앤파이터|GTA|닌텐도|플레이스테이션|엑스박스|스팀|e스포츠/, q: ['gamepad', 'game controller', 'video game controller'], first: true, not: /xbox|playstation|nintendo|sony|microsoft|bed|bedroom|sofa|couch|child|kid|boy|girl|person|people|man|woman/ },
+  { re: /\b(dancing with the stars|ballando|ballroom)\b/i, ko: /댄스 ?경연|댄싱|발란도|춤 경연/, q: ['ballroom dance shoes', 'dance shoes', 'disco ball'], first: true, not: /person|people|man|woman|child|kid|girl|boy/ },
   { re: /\b(concert|album|single|tour|k-?pop|singer|band)\b/i, ko: /콘서트|앨범|컴백|공연|가수|아이돌/, q: ['concert stage', 'concert crowd', 'microphone stage'], first: true },
   { re: /\b(trade|tariffs?|exports?|imports?)\b/i, ko: /무역|관세|수출|수입/, q: 'cargo containers port', first: true },
   { re: /\b(oil|gasoline|petrol|fuel)\b/i, ko: /유가|난방유|휘발유|기름값|석유/, q: ['gas station', 'fuel pump', 'gas pump nozzle'], first: true, not: /wine|whisk|beer|winery|cellar/ },
@@ -130,7 +132,7 @@ const SCENES = [
   { re: /\b(semiconductors?|chips?|chipmaker|hbm|dram|tsmc|hynix|ai|artificial intelligence)\b/i, ko: /반도체|HBM|D램|파운드리|인공지능|(^|[^A-Za-z])AI(?![A-Za-z])/, q: 'semiconductor chip', first: true },
   { re: /\b(tax|taxes|austerity|fiscal|budget)\b/i, ko: /증세|세금|감세|재정|긴축|예산안|지원금|보조금/, q: ['tax calculator', 'coins stack', 'calculator money'], first: true, not: /person|people|man|woman|flower|toy|euro|dollar|pound/ },
   { re: /\b(defen[cs]e expo|arms fair|airshow|air show)\b/i, ko: /방산|방위 ?산업|국방 ?전시|에어쇼/, q: ['airshow jet', 'fighter jet airshow', 'military aircraft'], first: true, not: /flag|logo|toy|model|crash/ },
-  { re: /\b(election|vote|president|prime minister|minister|parliament|congress|senate|government|party)\b/i, ko: /선거|투표|대통령|총리|장관|의회|국회|정부|정당/, q: ['microphones podium', 'microphone stand', 'microphones'], first: true, not: /security|guard|police|press|people|person|man|woman|crowd|president|obama|white house|politician|speaker|singer|concert/ },   // 실존 인물(다른 나라 정치인)이 나오지 않게 물건만   // 의사당 사진은 다른 나라 건물이 나오기 쉬워요
+  { re: /\b(election|vote|president|prime minister|minister|parliament|congress|senate|government|party)\b/i, ko: /선거|투표|대통령|총리|장관|의회|국회|정부|정당|정상회의|G20/, q: ['microphones podium', 'microphone stand', 'microphones'], first: true, not: /security|guard|police|press|people|person|man|woman|crowd|president|obama|white house|politician|speaker|singer|concert/ },   // 실존 인물(다른 나라 정치인)이 나오지 않게 물건만   // 의사당 사진은 다른 나라 건물이 나오기 쉬워요
   { re: /\b(bitcoin|crypto|ethereum)\b/i, ko: /비트코인|가상화폐|암호화폐/, q: 'cryptocurrency', first: false },
   // 눈: 일반 날씨 사진보다 눈 내린 거리 (동물 사진이 나오지 않게)
   { re: /\b(snow|snowstorm|blizzard|winter storm)\b/i, ko: /대설|폭설|눈보라|강설|겨울 ?폭풍/, q: ['snowy street', 'snowfall city', 'snow storm road'], first: true, not: /wolf|fox|deer|animal|dog|cat|bird/ },
