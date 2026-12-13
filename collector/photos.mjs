@@ -78,7 +78,7 @@ const SCENES = [
   { re: /\b(flu|influenza|cold season|vaccine|vaccination)\b/i, ko: /독감|감기|인플루엔자|호흡기 ?질환|백신|예방접종/, q: ['thermometer', 'medicine pills', 'vaccine syringe'], first: true, not: /child|baby|kid|boy|girl|person|people|man|woman|patient|face/ },
   { re: /\b(table tennis|ping ?pong|wtt)\b/i, ko: /탁구|WTT/, q: ['ping pong paddle', 'table tennis paddle', 'table tennis ball'], first: true, not: /person|people|man|woman|child|kid|beer|neon|play|room/ },
   { re: /\b(visa|visas|passport)\b/i, ko: /비자|여권/, q: ['passport stamp', 'passport visa', 'passport travel'], first: true, not: /person|people|man|woman|flag/ },
-  { re: /\b(dancing with the stars|ballando|ballroom)\b/i, ko: /댄스 ?경연|댄싱|발란도|춤 경연/, q: ['ballet shoes', 'disco ball', 'dance shoes'], first: true, not: /child|kid|flag|soccer|football|ball game/ },
+  { re: /\b(dancing with the stars|ballando|ballroom)\b/i, ko: /댄스 ?경연|댄싱|발란도|춤 경연/, q: ['ballet shoes', 'dance shoes', 'mirror ball'], first: true, not: /woman|girl|face|portrait|model|beauty|fashion|child|kid|flag|soccer|football|ball game/ },
   // 크리켓: 'Test 경기'·'match' 때문에 축구로 가지 않게 축구보다 먼저
   { re: /\b(cricket|ipl|test match|odi|t20)\b/i, ko: /크리켓|테스트 ?경기|IPL/, q: ['cricket ball', 'cricket bat', 'cricket stadium'], first: true },
   // 선거: 국회의사당 사진은 다른 나라 건물이 나오기 쉬워서 투표함으로
