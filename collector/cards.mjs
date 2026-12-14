@@ -17,7 +17,7 @@
 //  CARDS_HANDLE  카드 아래 인스타 계정 이름 (예: @glb.gummi). 비우면 로고
 //  CARDS_OUT     결과 폴더, 기본 out/cards
 //  CARDS_APP_DIR 앱 폴더, 기본 app
-//  CARDS_REELS   0 이면 릴스 영상(reel.mp4)을 만들지 않아요. REELS_COUNT(기본 5)·REELS_SECONDS(기본 3) — collector/reels.mjs
+//  CARDS_REELS   0 이면 릴스 영상(reel.mp4)을 만들지 않아요. REELS_COUNT(기본 5)·REELS_SECONDS(기본 5) — collector/reels.mjs
 // 필요한 패키지: playwright (워크플로에서 설치해요), 릴스용 ffmpeg. 폰트는 앱에 들어 있는 파일을 써요.
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { appendFileSync, readFileSync, existsSync } from 'node:fs';

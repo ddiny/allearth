@@ -7,7 +7,7 @@
 // 환경 변수
 //   CARDS_REELS=0    릴스 만들지 않기
 //   REELS_COUNT      영상에 넣을 화제 수 (기본 5)
-//   REELS_SECONDS    화제 한 장면 길이(초, 기본 3)
+//   REELS_SECONDS    화제 한 장면 길이(초, 기본 5)
 
 import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -74,7 +74,7 @@ const page = (body, css = '') => `<!doctype html><html lang="ko"><head><meta cha
 const egung = ({ cls, src, enter, move }) => `<div class="eg ${cls}"><div class="a" style="position:absolute;inset:0;animation:${enter}"><div class="shadow"></div><div class="move" style="animation:${move}"><img src="${src}" alt=""></div></div></div>`;
 
 /* 장면 목록 [이름, 길이(초), html] */
-export function reelScenes({ date, topics, all = topics, seconds = 3 }) {
+export function reelScenes({ date, topics, all = topics, seconds = 5 }) {
   const dp = dateParts(date);
   const TOP = `<div class="top"><img src="${LOGO_H}" alt=""><span class="date">${dp.dot} ${dp.dow}</span></div>`;
   const hero = topics[0], co = COUNTRY[hero.cc];
@@ -155,7 +155,7 @@ const hasFfmpeg = () => spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).s
 /* 장면마다 프레임을 찍어 mp4 로 만들고 이어 붙여요 */
 export async function makeReel({ date, topics, dir, font, log = console.log, count, seconds }) {
   count = count || Math.max(1, parseInt(process.env.REELS_COUNT || '5', 10) || 5);
-  seconds = seconds || Math.max(2, parseFloat(process.env.REELS_SECONDS || '3') || 3);
+  seconds = seconds || Math.max(2, parseFloat(process.env.REELS_SECONDS || '5') || 5);
   if (!hasFfmpeg()) throw new Error('ffmpeg 가 없어서 릴스 영상을 만들지 못했어요');
   const picked = topics.slice(0, count);
   if (!picked.length) throw new Error('영상에 넣을 화제가 없어요');
