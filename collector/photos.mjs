@@ -89,7 +89,7 @@ const SCENES = [
   { re: /\b(f1|formula ?1|grand prix|motogp|nascar)\b/i, ko: /(^|[^A-Za-z0-9])F1(?![A-Za-z0-9])|포뮬러|그랑프리|모터스포츠/, q: 'race car track', first: true },
   // 해킹·정보 유출: 고래·군인처럼 엉뚱한 사진이 나오지 않게 컴퓨터 보안 장면으로
   { re: /\b(flights? cancel\w*|cancel\w* flights?|airline|airport chaos|grounded)\b/i, ko: /결항|운항 ?취소|항공편|항공사/, q: ['airport departure board', 'airplane silhouette', 'airport terminal'], first: true, not: /logo|brand|livery|air france|lufthansa|emirates|airways|airlines|person|people|man|woman|girl|boy|child|face|propeller|vintage|toy|model/ },
-  { re: /\b(outage|outages|go(es)? down|went down|down for|service disruption)\b/i, ko: /접속 ?장애|먹통|서비스 ?장애|접속 ?오류/, q: ['smartphone', 'mobile phone', 'phone screen'], first: true, not: /logo|brand|apple|samsung|iphone|face|portrait|woman|man|girl|boy|child|bird|animal/ },
+  { re: /\b(outage|outages|go(es)? down|went down|down for|service disruption)\b/i, ko: /접속 ?장애|먹통|서비스 ?장애|접속 ?오류/, q: ['smartphone', 'mobile phone', 'phone screen'], first: true, not: /street|rain|crouch|squat|legs|shoes|jeans|photographer|logo|brand|apple|samsung|iphone|face|portrait|woman|man|girl|boy|child|bird|animal/ },
   { re: /\b(data breach|breach|hack|hacked|hackers?|cyber ?attack|ransomware|leak)\b/i, ko: /해킹|정보 ?유출|개인 ?정보|사이버 ?공격|랜섬웨어|해커/, q: ['cyber security', 'computer hacker', 'laptop code screen'], first: true },
   // 결혼·법정 다툼: '장관' 같은 말 때문에 정치(의사당) 사진으로 가지 않게 정치보다 먼저
   { re: /\b(marriage|wedding|lawsuit|sues?|sued|complaint|court|trial)\b/i, ko: /결혼|혼인|고소|소송|재판|법원|판결/, q: ['wedding rings', 'judge gavel', 'court gavel'], first: true },
@@ -129,7 +129,7 @@ const SCENES = [
   { re: /\b(concert|album|single|tour|k-?pop|singer|band)\b/i, ko: /콘서트|앨범|컴백|공연|가수|아이돌/, q: ['concert stage', 'concert crowd', 'microphone stage'], first: true, not: /crowd ?surf|portrait|face|man|woman|boy|girl|singer/ },
   { re: /\b(trade|tariffs?|exports?|imports?)\b/i, ko: /무역|관세|수출|수입/, q: 'cargo containers port', first: true },
   { re: /\b(oil|gasoline|petrol|fuel)\b/i, ko: /유가|난방유|휘발유|기름값|석유/, q: ['gas station', 'fuel pump', 'gas pump nozzle'], first: true, not: /wine|whisk|beer|winery|cellar/ },
-  { re: /\b(stock|stocks|shares|earnings|nasdaq|dow|index|rally|plunge|surge|ipo)\b/i, ko: /주가|증시|주식|실적|나스닥|상장|급락|급등/, q: ['stock market chart', 'stock trading screen', 'financial chart'], first: true, not: /wood|wooden|table|desk|texture|background|copy ?space|blank|person|people|man|woman|face/ },
+  { re: /\b(stock|stocks|shares|earnings|nasdaq|dow|index|rally|plunge|surge|ipo)\b/i, ko: /주가|증시|주식|실적|나스닥|상장|급락|급등/, q: ['stock market chart', 'stock trading screen', 'financial chart'], first: true, not: /wood|wooden|table|desk|texture|background|copy ?space|blank|person|people|man|woman|face|dollar|coin|currency|president|washington|portrait|bitcoin|crypto/ },
   { re: /\b(merger|acquisition|takeover)\b/i, ko: /합병|인수|매각|M&A/, q: 'business meeting', first: true },
   { re: /\b(semiconductors?|chips?|chipmaker|hbm|dram|tsmc|hynix|ai|artificial intelligence)\b/i, ko: /반도체|HBM|D램|파운드리|인공지능|(^|[^A-Za-z])AI(?![A-Za-z])/, q: 'semiconductor chip', first: true },
   { re: /\b(tax|taxes|austerity|fiscal|budget)\b/i, ko: /증세|세금|감세|재정|긴축|예산안|지원금|보조금|대출/, q: ['tax calculator', 'coins stack', 'piggy bank'], first: true, not: /person|people|man|woman|flower|toy|euro|dollar|pound|swiss|franc/ },
