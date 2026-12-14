@@ -89,7 +89,7 @@ const SCENES = [
   { re: /\b(f1|formula ?1|grand prix|motogp|nascar)\b/i, ko: /(^|[^A-Za-z0-9])F1(?![A-Za-z0-9])|포뮬러|그랑프리|모터스포츠/, q: 'race car track', first: true },
   // 해킹·정보 유출: 고래·군인처럼 엉뚱한 사진이 나오지 않게 컴퓨터 보안 장면으로
   { re: /\b(flights? cancel\w*|cancel\w* flights?|airline|airport chaos|grounded)\b/i, ko: /결항|운항 ?취소|항공편|항공사/, q: ['airport departure board', 'airplane runway', 'passenger jet sky'], first: true, not: /logo|brand|person|people|man|woman|girl|boy|child|face|propeller|vintage|toy|model/ },
-  { re: /\b(outage|outages|go(es)? down|went down|down for|service disruption)\b/i, ko: /접속 ?장애|먹통|서비스 ?장애|접속 ?오류/, q: ['smartphone error', 'no signal phone', 'error screen'], first: true, not: /logo|brand|apple|samsung|iphone|face|portrait|woman|man|girl|boy|child|bird|animal/ },
+  { re: /\b(outage|outages|go(es)? down|went down|down for|service disruption)\b/i, ko: /접속 ?장애|먹통|서비스 ?장애|접속 ?오류/, q: ['smartphone', 'mobile phone', 'phone screen'], first: true, not: /logo|brand|apple|samsung|iphone|face|portrait|woman|man|girl|boy|child|bird|animal/ },
   { re: /\b(data breach|breach|hack|hacked|hackers?|cyber ?attack|ransomware|leak)\b/i, ko: /해킹|정보 ?유출|개인 ?정보|사이버 ?공격|랜섬웨어|해커/, q: ['cyber security', 'computer hacker', 'laptop code screen'], first: true },
   // 결혼·법정 다툼: '장관' 같은 말 때문에 정치(의사당) 사진으로 가지 않게 정치보다 먼저
   { re: /\b(marriage|wedding|lawsuit|sues?|sued|complaint|court|trial)\b/i, ko: /결혼|혼인|고소|소송|재판|법원|판결/, q: ['wedding rings', 'judge gavel', 'court gavel'], first: true },
