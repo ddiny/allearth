@@ -143,7 +143,7 @@ const SCENES = [
 const sceneOf = (en, ko) => SCENES.find(x => x.re.test(String(en || '')) || (x.ko && x.ko.test(String(ko || ''))));
 
 /* 화제 1개 → { url, credit, link, query } 또는 null */
-export async function findPhoto({ titleEn, textKo = '', category, countryEn, log = () => {} }) {
+export async function findPhoto({ titleEn, textKo = '', category, countryEn, prefer = [], log = () => {} }) {
   if (!hasPhotoSource()) return null;
   const cat = CATEGORY_EN[category] || '';
   const scene = sceneOf(titleEn, textKo);
@@ -152,8 +152,10 @@ export async function findPhoto({ titleEn, textKo = '', category, countryEn, log
   /* 장면을 알면: 고른 검색어 → 같은 장면의 나머지 검색어를 모두 먼저 (제목 검색은 엉뚱한 사진이 잘 나와요. 예: 'Talk Show' → 돌고래 쇼) */
   let sqs = scene ? (Array.isArray(scene.q) ? scene.q : [scene.q]) : [];
   if (sqs.length > 1) { const n = sceneUse.get(scene) || 0; sceneUse.set(scene, n + 1); const k = (dayIndex + n) % sqs.length; sqs = [...sqs.slice(k), ...sqs.slice(0, k)]; }
-  const sceneQs = new Set(sqs);
-  const queries = [...(scene && scene.first ? sqs : []), titleEn, ...(scene && !scene.first ? sqs : []), cat && countryEn ? `${cat} ${countryEn}` : '', countryEn ? `${countryEn} city` : '']
+  /* 검수에서 정한 사진 검색어(prefer)는 맨 먼저, 장면 검색어처럼 단어가 모두 맞아야 해요 */
+  prefer = (prefer || []).map(q => String(q).trim()).filter(Boolean);
+  const sceneQs = new Set([...sqs, ...prefer]);
+  const queries = [...prefer, ...(scene && scene.first ? sqs : []), titleEn, ...(scene && !scene.first ? sqs : []), cat && countryEn ? `${cat} ${countryEn}` : '', countryEn ? `${countryEn} city` : '']
     .map(q => String(q || '').trim()).filter(Boolean);
   for (const q of [...new Set(queries)]) {
     const need = words(q);

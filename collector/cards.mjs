@@ -192,12 +192,13 @@ function caption({ date, topics, countries }) {
 /* ---------- 실행 ---------- */
 export async function main() {
   const { topics, date } = await pick();
-  /* 검수에서 고친 글 (collector/overrides/날짜.json, 나라 코드별 title·short_desc·when·keyword(해시태그)). 앱 데이터는 그대로 두고 그날 카드에만 적용해요 */
+  /* 검수에서 고친 글 (collector/overrides/날짜.json, 나라 코드별 title·short_desc·when·keyword(해시태그)·photo_q(사진 검색어)). 앱 데이터는 그대로 두고 그날 카드에만 적용해요 */
   try {
     const fix = JSON.parse(readFileSync(new URL(`./overrides/${date}.json`, import.meta.url), 'utf8'));
     for (const t of topics) {
       const f = fix[t.cc]; if (!f) continue;
       for (const k of ['title', 'short_desc', 'when', 'keyword']) if (typeof f[k] === 'string' && f[k].trim()) t[k] = f[k].trim();
+      if (f.photo_q) t.photo_q = [].concat(f.photo_q).map(String).filter(Boolean);   // 검수에서 정한 사진 검색어 (먼저 찾아요)
       log(`  · ${t.cc} 검수한 글로 바꿔요 (${Object.keys(f).join(', ')})`);
     }
   } catch (e) { if (e.code !== 'ENOENT') log(`  ⚠ 검수 파일을 읽지 못했어요: ${e.message}`); }
@@ -218,7 +219,7 @@ export async function main() {
     try { hist = JSON.parse(await readFile(HISTORY, 'utf8')); } catch { /* 처음이면 없음 */ }
     setPhotoHistory(hist, date);
     for (const t of topics.filter(t => !t.image_url)) {
-      const p = await findPhoto({ titleEn: t.title_en, textKo: `${t.title} ${t.short_desc}`, category: t.category_key || t.category_label, countryEn: COUNTRY[t.cc].en.toLowerCase(), log });
+      const p = await findPhoto({ titleEn: t.title_en, textKo: `${t.title} ${t.short_desc}`, category: t.category_key || t.category_label, countryEn: COUNTRY[t.cc].en.toLowerCase(), prefer: t.photo_q, log });
       if (p) { t.image_url = p.url; t.image_credit = p.credit; t.image_focus = p.focus; log(`  · ${t.cc} 사진: "${p.query}" → ${p.credit}`); }
       else log(`  · ${t.cc} 어울리는 사진을 못 찾아 국기 그래픽으로 둬요`);
     }
