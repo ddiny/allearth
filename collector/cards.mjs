@@ -120,8 +120,22 @@ async function fit(page) {
     const over = () => box.scrollHeight > box.clientHeight + 1;
     const h = box.querySelector('[data-shrink]');
     let fs = h ? parseFloat(getComputedStyle(h).fontSize) : 0;
+    /* 사진 칸 높이를 모든 장에서 같게: 제목은 한 줄로 (길면 글자를 줄여요), 설명은 두 줄 안으로 */
+    let wrapped = false;
+    if (h) {
+      h.style.whiteSpace = 'nowrap';
+      const h0 = h.offsetHeight;
+      while (h.scrollWidth > h.clientWidth + 1 && fs > 56) { fs -= 2; h.style.fontSize = fs + 'px'; }
+      if (h.scrollWidth > h.clientWidth + 1) { h.style.whiteSpace = ''; wrapped = true; }   // 너무 길면 두 줄 (사진이 조금 작아져요)
+      else { h.style.height = h0 + 'px'; h.style.lineHeight = h0 + 'px'; }   // 글자를 줄여도 제목 칸 높이는 그대로
+    }
+    const sh = box.querySelector('.short');
+    let sfs = sh ? parseFloat(getComputedStyle(sh).fontSize) : 0, lines = 0;
+    const shLines = () => Math.round(sh.scrollHeight / parseFloat(getComputedStyle(sh).lineHeight));
+    while (sh && shLines() > 2 && sfs > 27) { sfs -= 1; sh.style.fontSize = sfs + 'px'; }
+    if (sh) lines = shLines();
     while (h && over() && fs > 56) { fs -= 4; h.style.fontSize = fs + 'px'; }
-    return { overflow: over() };
+    return { overflow: over(), wrapped, descLines: lines };
   });
 }
 
@@ -241,6 +255,7 @@ export async function main() {
       files.push({ name: s.name, buf: r.buf });
       if (s.t) s.t.photoShown = r.photo;
       if (r.overflow) warn.push(`${s.name}: 글이 길어서 잘렸을 수 있어요`);
+      if (r.wrapped) warn.push(`${s.name}: 제목이 길어 두 줄이 됐어요 (사진 칸이 다른 장보다 작아요)`);
       log(`  ✓ ${s.name}${r.overflow ? ' ⚠ 넘침' : ''}`);
     }
     await page.setViewportSize({ width: 1600, height: 1000 });

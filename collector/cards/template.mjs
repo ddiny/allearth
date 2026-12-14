@@ -185,7 +185,7 @@ export function topicHtml(t, { index, total, handle }) {
   </div>
   ${credit}
   <h2 data-shrink><mark>${esc(t.title)}</mark></h2>
-  ${t.when ? `<p class="when mono">${esc(t.when)}</p>` : ''}
+  <p class="when mono">${esc(t.when || '')}</p>
   <p class="short">${esc(t.short_desc)}</p>
   <div class="foot"><span>${t.source_name ? `출처 · ${esc(t.source_name)}` : ''}</span>${handleHtml(handle)}</div>
 </div>`);

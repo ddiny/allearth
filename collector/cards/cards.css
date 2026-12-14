@@ -204,7 +204,8 @@ mark {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .s-topic.editorial h2 { margin-top: 32px; }
 .s-topic .when { flex: none; margin-top: 14px; font-size: 22px; color: var(--mute); letter-spacing: .04em; }
-.s-topic.editorial .short { font-size: 33px; line-height: 1.55; }
+.s-topic.editorial .short { font-size: 33px; line-height: 1.55; min-height: 3.1em; }   /* 한 줄 설명이어도 두 줄 자리 */
+.s-topic .when { line-height: 1.4; min-height: 1.4em; }   /* 장소가 없어도 같은 자리 */
 .s-topic.editorial .art { min-height: 420px; }
 
 /* =====================================================================
