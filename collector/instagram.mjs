@@ -14,11 +14,13 @@
 //  PUBLISH_DATE     올릴 날짜 YYYY-MM-DD (비우면 브랜치에 있는 가장 최근 카드)
 //  DRY_RUN=1        실제로 올리지 않고 확인만
 //  FORCE=1          이미 올린 날짜도 다시 올리기
+//  AI_LABEL=0       인스타 'AI 정보' 레이블 끄기 (기본은 켜요. 캐러셀 묶음에만 붙일 수 있고, 게시 뒤에는 API로 못 바꿔요)
 import { readFile, writeFile, readdir, access } from 'node:fs/promises';
 import { appendFileSync } from 'node:fs';
 
 const yes = v => ['1', 'true', 'yes'].includes(String(v || '').toLowerCase());
 const DRY = yes(process.env.DRY_RUN), FORCE = yes(process.env.FORCE);
+const AI_LABEL = !['0', 'false', 'no'].includes(String(process.env.AI_LABEL ?? '').toLowerCase());
 const ROOT = process.env.CARDS_ROOT || 'cards-images';
 const REPO = process.env.GITHUB_REPOSITORY || '';
 const RAW = (process.env.RAW_BASE || (REPO ? `https://raw.githubusercontent.com/${REPO}/cards-images` : '')).replace(/\/$/, '');
@@ -96,13 +98,22 @@ async function publish() {
     log(`  ✓ ${i + 1}/${urls.length} 이미지 등록`);
   }
   for (const [i, id] of children.entries()) await waitReady(id, `${i + 1}번째 이미지`);
-  const car = await ig('POST', `/${uid}/media`, { media_type: 'CAROUSEL', children: children.join(','), caption });
+  const carBody = { media_type: 'CAROUSEL', children: children.join(','), caption };
+  let car, aiNote = AI_LABEL ? 'AI 레이블 붙임' : 'AI 레이블 없음';
+  try { car = await ig('POST', `/${uid}/media`, AI_LABEL ? { ...carBody, is_ai_generated: 'true' } : carBody); }
+  catch (e) {
+    if (!AI_LABEL || !/is_ai_generated|param/i.test(e.message)) throw e;
+    log(`  ⚠ AI 레이블을 못 붙였어요 (${e.message}). 레이블 없이 올리니, 앱에서 직접 켜 주세요.`);
+    aiNote = '⚠ AI 레이블을 못 붙였어요. 앱에서 정보 수정 > AI 레이블 추가를 켜 주세요';
+    car = await ig('POST', `/${uid}/media`, carBody);
+  }
+  log(`  · ${aiNote}`);
   await waitReady(car.id, '캐러셀');
   const pub = await ig('POST', `/${uid}/media_publish`, { creation_id: car.id });
   let permalink = '';
   try { permalink = (await ig('GET', `/${pub.id}`, { fields: 'permalink' })).permalink || ''; } catch { /* 링크는 없어도 돼요 */ }
   await writeFile(`${dir}/posted.json`, JSON.stringify({ date, media_id: pub.id, permalink, slides: urls.length, posted_at: new Date().toISOString() }, null, 1));
-  summary(`## 인스타에 올렸어요 (${date})\n카드 ${urls.length}장 · ${permalink ? `[게시물 보기](${permalink})` : 'media id ' + pub.id}`);
+  summary(`## 인스타에 올렸어요 (${date})\n카드 ${urls.length}장 · ${aiNote} · ${permalink ? `[게시물 보기](${permalink})` : 'media id ' + pub.id}`);
 }
 
 const cmd = process.argv[2];

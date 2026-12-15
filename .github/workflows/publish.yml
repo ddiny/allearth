@@ -16,6 +16,10 @@ on:
         description: '다시 올리기 (이미 올린 날짜도)'
         type: boolean
         default: false
+      ai_label:
+        description: "인스타 'AI 정보' 레이블 붙이기"
+        type: boolean
+        default: true
 permissions:
   contents: write               # 게시 기록(posted.json)을 남기기 위해
 concurrency:
@@ -43,6 +47,7 @@ jobs:
           PUBLISH_DATE: ${{ inputs.date }}
           DRY_RUN: ${{ inputs.dry_run }}
           FORCE: ${{ inputs.force }}
+          AI_LABEL: ${{ inputs.ai_label }}
       - name: 게시 기록 남기기
         if: ${{ success() && !inputs.dry_run }}
         working-directory: cards-images
