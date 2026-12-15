@@ -198,6 +198,7 @@ export async function main() {
     for (const t of topics) {
       const f = fix[t.cc]; if (!f) continue;
       for (const k of ['title', 'short_desc', 'when', 'keyword']) if (typeof f[k] === 'string' && f[k].trim()) t[k] = f[k].trim();
+      if (f.when === '') t.when = '';   // 장소를 ""로 주면 장소 줄을 비워요
       if (f.photo_q) t.photo_q = [].concat(f.photo_q).map(String).filter(Boolean);   // 검수에서 정한 사진 검색어 (먼저 찾아요)
       log(`  · ${t.cc} 검수한 글로 바꿔요 (${Object.keys(f).join(', ')})`);
     }
