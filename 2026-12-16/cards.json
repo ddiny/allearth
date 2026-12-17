@@ -1,0 +1,66 @@
+{
+ "date": "2026-12-16",
+ "countries": 8,
+ "slides": [
+  "01-cover.jpg",
+  "02-es.jpg",
+  "03-br.jpg",
+  "04-au.jpg",
+  "05-fr.jpg",
+  "06-tr.jpg",
+  "07-jp.jpg",
+  "08-de.jpg",
+  "09-th.jpg",
+  "10-outro.jpg"
+ ],
+ "topics": [
+  {
+   "cc": "ES",
+   "title": "검찰총장 사면 결정 보류",
+   "source": "https://www.abc.es/espana/gobierno-lleva-limite-indulto-exfiscal-general-estado-20261216011938-nt.html",
+   "photo": "사진: congerdesign / Pixabay"
+  },
+  {
+   "cc": "BR",
+   "title": "브라질, 주 5일 근무 전환 시작",
+   "source": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOa1BYWHFWY1ExUnNTaDZpZkRHM0V3T3BCbDRJSFJ3b3o4OFc0X25DbTRIc0F6SDFRb1Y1Q182d3dudGg3Z2xnenFTNFNSeU9HRjB1TnZtT05rZWVVQWhjMzRyelloSFFUN2Z0YXR1MnFrcENzRXd3UWVJN2Nra3hfLVFBaXg0cnZhYlI0bURad1NybWxZVjNv0gGmAUFVX3lxTFBDQmJNMWpRLWpSd0F4Z08wNkY3bmRVUW5UMDRLZHRhaVV6Z3Q2RE9DNkxsMndsOXJ0cThRLTVBWVdLWWRQMVdFMGtuemxyOERpdlRJTXg3dktwaEpTc1pFR3Z2OGJkcFRQaVpySVJjZjJQNjFXWjZScFp0ZVF2eU1ZRWFpdXNWSDh3T0p6QnRTUGN1UkIwSUlJN0RfR3ZDNEh2NHBrR1E?oc=5",
+   "photo": "사진: Anrita1705 / Pixabay"
+  },
+  {
+   "cc": "AU",
+   "title": "태즈메이니아 바다 온난화 경고",
+   "source": "https://www.abc.net.au/news/2026-12-16/bom-adds-temperature-scale-for-tas-marine-warming-forecast/107503570",
+   "photo": "사진: wallner / Pixabay"
+  },
+  {
+   "cc": "FR",
+   "title": "PSG, 남아공 선다운스와 결승",
+   "source": "https://www.franceinfo.fr/sports/foot/propriete-du-milliardaire-patrice-motsepe-maillots-inspires-de-la-selection-bresilienne-qui-sont-les-mamelodi-sundowns-adversaires-du-psg-en-finale-de-la-coupe-intercontinentale_8328804.html",
+   "photo": "사진: blickpixel / Pixabay"
+  },
+  {
+   "cc": "TR",
+   "title": "사기 조직 집단 검거",
+   "source": "https://yerel-haberler.haberturk.com/osmaniye-haberleri/osmaniye-merkezli-25-ilde-golge-ag-5-operasyonu-32-tutuklama-119553022",
+   "photo": "사진: Alexas_Fotos / Pixabay"
+  },
+  {
+   "cc": "JP",
+   "title": "월수익 55만 엔도 주택론 걱정",
+   "source": "https://news.yahoo.co.jp/articles/c04ef77f177404d0d93703b68515a1ddc8ea3ad3",
+   "photo": "사진: PublicDomainPictures / Pixabay"
+  },
+  {
+   "cc": "DE",
+   "title": "동지, 내일부터 해가 길어져요",
+   "source": "https://www.fr.de/hessen/wintersonnenwende-kuerzester-tag-des-jahres-und-sonnenlauf-zr-94639699.html",
+   "photo": "사진: mickeyshih / Pixabay"
+  },
+  {
+   "cc": "TH",
+   "title": "톰로우랜드 태국 개최",
+   "source": "https://www.pptvhd36.com/news/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87/288743",
+   "photo": "사진: Michelle-Maria / Pixabay"
+  }
+ ]
+}
